@@ -43,11 +43,17 @@ class ListeningHomePage extends StatefulWidget {
 
 class _ListeningHomePageState extends State<ListeningHomePage> {
   TajweedClient? _client;
+  TajweedModel? _model;
+  TajweedSession? _activeSession;
+
   bool _loading = false;
+  bool _downloading = false;
   bool _listening = false;
   String _heard = '';
-  String _status = 'ماڈل ابھی لوڈ نہیں ہوا۔ پہلی مرتبہ انٹرنیٹ درکار ہوگا۔';
+  String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
+  String _downloadProgress = '';
   String? _error;
+  String? _diagnostic;
 
   Future<TajweedClient> _getClient() async {
     if (_client != null) return _client!;
@@ -61,28 +67,82 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     return _client!;
   }
 
-  Future<void> _startListening() async {
-    if (_loading || _listening) return;
+  Future<TajweedModel> _getModel() async {
+    if (_model != null) return _model!;
+    final client = await _getClient();
+    setState(() {
+      _downloading = true;
+      _downloadProgress = 'ماڈل تیار ہو رہا ہے…';
+    });
+    final model = await client.model(
+      onProgress: (done, total) {
+        if (!mounted) return;
+        setState(() {
+          _downloadProgress = total > 0
+              ? 'ماڈل ڈاؤن لوڈ: ${(done * 100 / total).toStringAsFixed(0)}٪'
+              : 'ماڈل تیار ہو رہا ہے…';
+        });
+      },
+    );
+    if (!mounted) return model;
+    setState(() {
+      _model = model;
+      _downloading = false;
+      _downloadProgress = 'ماڈل تیار ہے۔ بعد میں آف لائن بھی کام کر سکتا ہے۔';
+    });
+    return model;
+  }
+
+  Future<void> _loadModel() async {
+    if (_loading || _downloading || _listening) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+      _status = 'Quran Lab ماڈل لوڈ کیا جا رہا ہے…';
+    });
+    try {
+      await _getModel();
+      if (!mounted) return;
+      setState(() => _status = 'ماڈل تیار ہے۔ اب نمونہ یا اپنی تلاوت آزمائیں۔');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _status = 'ماڈل لوڈ نہیں ہو سکا۔ انٹرنیٹ اور Key چیک کریں۔';
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _runTake({required bool useSample}) async {
+    if (_loading || _downloading || _listening) return;
     setState(() {
       _loading = true;
       _error = null;
       _heard = '';
-      _status = 'Quran Lab ماڈل تیار کیا جا رہا ہے…';
+      _status = 'ماڈل تیار کیا جا رہا ہے…';
     });
 
     try {
-      final client = await _getClient();
-      final model = await client.model();
-      if (!mounted) return;
+      final model = await _getModel();
+      final options = const TajweedSessionOptions(endOnSilenceMs: 1500);
+      final session = useSample
+          ? await model.listenFrom(model.sampleClips.first, options: options)
+          : await model.listen(options: options);
+
+      if (!mounted) {
+        await session.cancel();
+        return;
+      }
+      _activeSession = session;
       setState(() {
         _loading = false;
         _listening = true;
-        _status = 'اب تلاوت شروع کریں۔ خاموشی کے بعد سیشن خود ختم ہو جائے گا۔';
+        _status = useSample
+            ? 'ماڈل کے فراہم کردہ نمونے کی شناخت جاری ہے…'
+            : 'اب قرآن پاک کی تلاوت شروع کریں۔';
       });
-
-      final session = await model.listen(
-        options: const TajweedSessionOptions(endOnSilenceMs: 1500),
-      );
 
       await for (final chunk in session.chunks) {
         if (!mounted) return;
@@ -92,7 +152,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       if (!mounted) return;
       setState(() {
         _listening = false;
-        _status = 'تلاوت موصول ہوئی۔ فی الحال صرف سنی گئی آواز دکھائی جا رہی ہے؛ غلطی کا فیصلہ ابھی فعال نہیں۔';
+        _status = 'تلاوت موصول ہوئی۔ فی الحال صرف سنی گئی آواز دکھائی جا رہی ہے؛ غلطی کا فیصلہ فعال نہیں۔';
       });
     } catch (e) {
       if (!mounted) return;
@@ -102,11 +162,45 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         _error = e.toString();
         _status = 'سیٹ اَپ یا مائیکروفون میں مسئلہ پیش آیا۔';
       });
+    } finally {
+      _activeSession = null;
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _listening = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _stopTake() async {
+    final session = _activeSession;
+    if (session == null) return;
+    setState(() => _status = 'تلاوت ختم کی جا رہی ہے…');
+    try {
+      await session.finish();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _showDiagnosis() async {
+    try {
+      final client = await _getClient();
+      final report = await client.diagnose();
+      if (!mounted) return;
+      setState(() => _diagnostic = report.json);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.toString());
     }
   }
 
   @override
   void dispose() {
+    _activeSession?.cancel();
+    _model = null;
     _client = null;
     super.dispose();
   }
@@ -118,12 +212,19 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         title: const Text('سمیع القرآن'),
         centerTitle: true,
         backgroundColor: _background,
+        actions: [
+          IconButton(
+            tooltip: 'تشخیصی رپورٹ',
+            onPressed: _loading || _listening ? null : _showDiagnosis,
+            icon: const Icon(Icons.health_and_safety_outlined),
+          ),
+        ],
       ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             const Icon(Icons.menu_book_rounded, size: 72, color: _gold),
             const SizedBox(height: 14),
             const Text(
@@ -137,7 +238,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
               textAlign: TextAlign.center,
               style: TextStyle(color: _teal),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 24),
             Card(
               color: _surface,
               child: Padding(
@@ -146,20 +247,46 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(_status, textAlign: TextAlign.center),
+                    if (_downloadProgress.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Text(_downloadProgress,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: _teal)),
+                    ],
                     const SizedBox(height: 18),
                     FilledButton.icon(
-                      onPressed: (_loading || _listening) ? null : _startListening,
-                      icon: _loading
+                      onPressed: (_loading || _downloading || _listening)
+                          ? null
+                          : _loadModel,
+                      icon: _loading || _downloading
                           ? const SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Icon(Icons.mic),
-                      label: Text(_loading ? 'تیاری جاری ہے…' : 'تلاوت شروع کریں'),
+                          : const Icon(Icons.download_rounded),
+                      label: Text(_downloading || _loading
+                          ? 'تیاری جاری ہے…'
+                          : 'ماڈل ڈاؤن لوڈ / تیار کریں'),
+                    ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: (_loading || _downloading || _listening)
+                          ? null
+                          : () => _runTake(useSample: true),
+                      icon: const Icon(Icons.play_circle_outline),
+                      label: const Text('نمونہ تلاوت آزمائیں'),
+                    ),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      onPressed: (_loading || _downloading || _listening)
+                          ? null
+                          : () => _runTake(useSample: false),
+                      icon: const Icon(Icons.mic),
+                      label: const Text('اپنی تلاوت شروع کریں'),
                     ),
                     if (_listening) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -167,6 +294,12 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                           SizedBox(width: 8),
                           Text('مائیکروفون فعال ہے'),
                         ],
+                      ),
+                      const SizedBox(height: 10),
+                      OutlinedButton.icon(
+                        onPressed: _stopTake,
+                        icon: const Icon(Icons.stop_circle_outlined),
+                        label: const Text('تلاوت روکیں'),
                       ),
                     ],
                   ],
@@ -185,7 +318,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 border: Border.all(color: _teal.withValues(alpha: 0.35)),
               ),
               child: SelectableText(
-                _heard.isEmpty ? 'تلاوت کے بعد شناخت شدہ آواز یہاں ظاہر ہوگی۔' : _heard,
+                _heard.isEmpty ? 'نمونہ یا اپنی تلاوت کے بعد شناخت شدہ آواز یہاں ظاہر ہوگی۔' : _heard,
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.rtl,
                 style: const TextStyle(fontSize: 22, height: 1.8),
@@ -193,7 +326,22 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+              SelectableText(_error!,
+                  style: const TextStyle(color: Colors.redAccent)),
+            ],
+            if (_diagnostic != null) ...[
+              const SizedBox(height: 16),
+              const Text('تشخیصی رپورٹ', style: TextStyle(fontSize: 17)),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: _surface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: SelectableText(_diagnostic!,
+                    style: const TextStyle(fontSize: 12)),
+              ),
             ],
             const SizedBox(height: 24),
             const Text(
@@ -206,6 +354,12 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
               'یہ ایپ مکمل طور پر مفت اور بلا اشتہار صدقۂ جاریہ کے ارادے سے بنائی جا رہی ہے۔',
               textAlign: TextAlign.center,
               style: TextStyle(color: _gold, height: 1.6),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Quran Lab کی اپنی ریکارڈنگ شیئرنگ اجازت کی اسکرین آ سکتی ہے۔ ریکارڈنگ شیئر کرنے کا فیصلہ ہر سیکھنے والے کا اپنا ہوگا۔',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white54, height: 1.5, fontSize: 12),
             ),
           ],
         ),
