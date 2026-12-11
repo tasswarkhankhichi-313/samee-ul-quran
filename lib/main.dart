@@ -4,7 +4,7 @@ import 'package:quranlab_tajweedformer/quranlab_tajweedformer.dart';
 const _background = Color(0xFF071F22);
 const _surface = Color(0xFF10383A);
 const _teal = Color(0xFF75D6C5);
-const _gold = Color(0xFFD8B76A;
+const _gold = Color(0xFFD8B76A);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
