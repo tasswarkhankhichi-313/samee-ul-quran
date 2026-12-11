@@ -43,9 +43,26 @@ Select an Arabic Quran-recitation speech-recognition model for the first-juz sup
 7. Keep ASR transcription errors separate from actual memorization errors.
 8. Do not claim Tajweed, makharij, or phoneme-level grading until independently validated by qualified Quran teachers.
 
-## Proposed next implementation stage
+## Implementation progress
 
-Build an isolated ASR adapter behind the existing text-comparison endpoint. Keep the current text comparison as a separate stage. First run offline evaluation on permitted test audio; then run a small supervised pilot using consented recordings. Do not store raw student audio by default.
+A disabled-by-default ASR adapter has now been added at `backend/app/asr.py`, with a `POST /transcribe` WAV-upload endpoint in `backend/app/main.py`.
+
+- It forwards audio only when `ASR_ENDPOINT_URL` is explicitly configured.
+- It supports an optional bearer token through `ASR_ENDPOINT_TOKEN`.
+- It does not write audio to local disk and closes the upload after processing.
+- It limits uploads to 15 MB and accepts WAV content types.
+- It expects a JSON response containing a `text` field.
+- With no endpoint configured, it returns HTTP 503 and states that no audio was processed.
+
+This is an integration shell, not a working speech-recognition model. No ASR provider has been configured, no audio has been transcribed, and no model accuracy test has been run.
+
+## Next validation steps
+
+1. Verify the selected model, code, endpoint, and hosting licenses/terms for the charitable deployment.
+2. Obtain approved access to the gated evaluation benchmark and follow its research/evaluation-only conditions.
+3. Run the official scorer on permitted held-out audio, with special attention to real phone-microphone recordings.
+4. Only then configure a private endpoint and test with separately consented local pilot recordings.
+5. Do not store raw student audio by default.
 
 ## Current limitation
 
