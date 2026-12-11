@@ -9,18 +9,31 @@ Last reviewed: 2026-12-11
 - Automatic feedback is educational assistance, never a religious ruling or replacement for a qualified teacher.
 - Do not retain learner audio by default. Explain Quran Lab's own optional recording-sharing sheet and its always-on anonymous usage/error analytics in the privacy notice.
 
-## Repository status
-- Backend prototype exists: FastAPI health endpoint, Arabic text normalisation/comparison, disabled-by-default remote ASR adapter, and initial tests.
-- Flutter project scaffold has now been added under `lib/` with a first listening screen and Quran Lab Flutter dependency.
-- The app reads its key from compile-time configuration; no key is committed.
-- This scaffold has not yet been compiled or run on a physical Android device.
+## Implemented in repository
+- Flutter app shell and Urdu-first listening screen.
+- Quran Lab Flutter SDK dependency pinned to the 4.2.x line.
+- Key read from ignored local `quranlab.json`; no key is committed.
+- Model download/loading progress.
+- SDK-provided sample-clip test without microphone.
+- Live microphone listening with a visible active indicator and stop control.
+- Display of the model's decoded output only.
+- SDK diagnostic report display.
+- GitHub Actions workflow for Flutter analysis, widget tests and Android debug APK build.
+- Android build workflow sets minSdk 26 and package ID `org.sameeulquran.sameeulquran`.
+- FastAPI remote audio upload route removed from active app; backend is not used for learner audio.
 
-## SDK integration
-- Package: `quranlab_tajweedformer: ^4.2.0`.
-- Flutter requirement: 3.41 or later; Android minimum API 26.
-- First model load requires a connection and downloads the model; subsequent recognition can run offline.
-- The SDK listens and returns decoded phonetic output. It does not decide whether a learner made a Quranic or Tajweed mistake.
-- The screen currently displays only the recognised output. No error flags or scoring are implemented.
+## Not yet verified
+- GitHub Actions build is running for the latest commit; success is not yet confirmed.
+- The portal's generated apps key has not been verified against Android package ID `org.sameeulquran.sameeulquran`.
+- The key has not been installed on a developer machine as local `quranlab.json`.
+- No model download, sample clip, microphone session or diagnose report has yet been verified on a physical Android device.
+- Android signing certificate digests have not yet been added to the Quran Lab app settings.
+
+## SDK behaviour and privacy
+- The SDK runs recognition on the learner's device. First model download requires internet; subsequent use can work offline.
+- Quran Lab's own optional recording-sharing consent sheet must remain intact. Learners choose whether to share; never suppress the sheet.
+- Quran Lab sends anonymous usage counts/durations and error reports; these are always on according to its SDK docs.
+- The app must disclose this behaviour in its privacy notice and Google Play Data Safety declarations.
 
 ## Critical feedback-engine requirement
 Never compare `chunk.decoded.text` directly with Quran text to decide a mistake. Never invent thresholds or use an LLM to judge recitation.
@@ -30,20 +43,20 @@ Before enabling feedback:
 3. Implement the published algorithm exactly, including status handling.
 4. Add Quran Lab's published engine vectors as unit tests and require all numeric tolerances and flags to match.
 5. If calibration/reference is unavailable, show only what the model heard and do not flag anything.
-6. The current V4 calibration may mark gemination off and qalqalah experimental; read status dynamically and never claim unsupported checks.
+6. Only checks marked validated may appear by default. Experimental/unverified checks need explicit opt-in and clear labeling.
+7. Test with qualified Qaris before any learner-facing correction is released.
 
-## Still required before a pilot APK
-- Confirm the registered Android application ID matches the Quran Lab apps key.
-- Add the local ignored `quranlab.json` file on the developer's machine; never commit it or paste its value into chat.
-- Generate the complete native Android project with Flutter 3.41+ and set minSdk to 26.
+## Remaining before a supervised pilot APK
+- Confirm the Quran Lab apps key is registered for `org.sameeulquran.sameeulquran`.
+- Add the key locally in ignored `quranlab.json`; never commit it or paste it into chat.
+- Wait for GitHub Actions to finish; fix any compile/test errors.
 - Build and test on a supported physical Android phone; verify microphone permission and first model download.
-- Add a no-microphone sample-clip test and run `client.diagnose()`.
-- Add the correct square app icon and complete Quran Lab's app declaration using evidence from the project.
-- Add verified Juz 1 Quran text/phonetic reference with documented source and licence. Do not transcribe Quran text from memory.
+- Run the SDK sample clip and inspect `client.diagnose()`.
+- Add the correct square app icon and complete Quran Lab's app declaration with evidence from the project.
+- Add verified Juz 1 Quran text/phonetic reference with documented source and licence.
 - Implement the official calibrated feedback engine and its published test vectors before showing error feedback.
-- Test with qualified Qaris and supervised learners, including children's voice recordings, and document limitations.
-- Complete privacy policy and Google Play Data Safety disclosures, including Quran Lab's optional recording-sharing consent and anonymous telemetry.
-- Remove or clearly isolate the unused remote-ASR backend route before production; do not send learner audio to a server for normal recognition.
+- Test with qualified Qaris and supervised learners. For children, obtain school and guardian consent and use supervised sessions.
+- Complete privacy policy and Google Play Data Safety disclosures.
 
 ## Build command (after local key file is created)
 ```bash
