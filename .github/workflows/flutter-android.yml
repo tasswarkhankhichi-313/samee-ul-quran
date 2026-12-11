@@ -25,7 +25,10 @@ jobs:
           cache: true
 
       - name: Generate Android platform files
-        run: flutter create --platforms=android --org org.sameeulquran .
+        run: flutter create --platforms=android --org org.sameeulquran --project-name sameeulquran .
+
+      - name: Set Android minimum SDK
+        run: sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 26/' android/app/build.gradle.kts
 
       - name: Install dependencies
         run: flutter pub get
