@@ -1,26 +1,26 @@
 # Samee-ul-Quran — MVP Scope
 
 ## Purpose
-A free, charitable Quran memorization listening assistant (Sadaqah Jariyah). The app is not a general Quran audio player.
+A free, charitable Quran memorisation listening assistant (Sadaqah Jariyah). The app is not a general Quran audio player.
 
 ## First release
 - Android app, with the first para (Juz 1) as the initial supervised test content.
 - Learner recites from memory using the microphone.
-- The system compares the recognized recitation with a verified Quran text.
-- It aims to identify omitted, substituted, added, and out-of-order words.
-- It should ask for a repeat when recognition confidence is low rather than confidently marking a correct recitation as wrong.
-- It may show the relevant word/ayah and let the learner retry.
+- Quran Lab TajweedFormer SDK performs recognition on the learner's device and returns what it heard.
+- The first working milestone displays recognised output only. It does not yet declare mistakes.
+- Future feedback may identify omissions, substitutions, additions, repetitions and pronunciation features only through the documented calibrated feedback engine and after validation.
+- When evidence is uncertain or calibration is unavailable, do not mark a mistake.
 
 ## Accuracy and religious review
-- Use a verified Quran text source and preserve its attribution/licence requirements.
-- Validate all detected errors against qualified Quran teachers/Qaris before public release.
-- Tajweed, makharij, and pronunciation assessment are separate, harder capabilities. Do not claim reliable Tajweed grading until independently validated by qualified reviewers.
+- Use a verified Quran text/reference source and preserve its attribution/licence requirements.
+- Validate all detected feedback against qualified Quran teachers/Qaris before public release.
+- Tajweed, makharij and pronunciation assessment are separate capabilities. Do not claim reliable grading until each check is supported by calibration and independently validated.
 
 ## Privacy
-- Request microphone permission only when needed and show a clear listening indicator.
+- Normal recognition runs on-device; do not send learner audio to the app backend.
 - Do not retain student audio by default.
-- Obtain appropriate consent for any supervised testing, especially with children.
-- Keep the service free: no advertisements, subscriptions, or premium tier.
+- Quran Lab's optional recording-sharing consent sheet must remain visible and controlled by each learner. Disclose it and Quran Lab's always-on anonymous usage/error analytics.
+- Obtain appropriate school and guardian consent for supervised testing with children.
 
 ## Out of scope for the first MVP
 Teacher dashboards, social features, leaderboards, multiple reciters, downloads, bookmarks, advanced analytics, and unrelated Quran-app features.
