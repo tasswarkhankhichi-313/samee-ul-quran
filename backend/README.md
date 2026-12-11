@@ -1,23 +1,13 @@
 # Samee-ul-Quran backend
 
-This is the API foundation for the Samee-ul-Quran MVP.
+The Android MVP uses Quran Lab TajweedFormer on the learner's device. The backend is not used for normal recitation recognition and must not receive learner audio.
 
 ## Current endpoints
 
 - `GET /health` — service health.
-- `POST /transcribe` — accepts a WAV upload and forwards it to an explicitly configured ASR inference endpoint. It does not save audio locally. The endpoint is disabled unless `ASR_ENDPOINT_URL` is configured.
-- `POST /compare-text` — compares supplied Arabic reference and recognized text. It does not itself recognize speech.
+- `POST /compare-text` — a development-only text comparison utility. It is not speech recognition and must never be used to decide a learner's Quranic or Tajweed mistakes.
 
-## Configure speech recognition
-
-Set these environment variables on the backend host:
-
-- `ASR_ENDPOINT_URL` — URL of an inference endpoint you control and have licensed for this use.
-- `ASR_ENDPOINT_TOKEN` — optional bearer token for that endpoint.
-
-The adapter expects a JSON response containing a string `text` field (or a first list item with a `text` field). Do not configure a model until its model/code license, hosting terms, privacy terms, and expected costs have been reviewed.
-
-The current candidate Whisper Quran model is large and is not assumed to run on Android locally. No provider is configured by default. Do not upload children's recordings to a remote service without informed guardian/school consent and an appropriate privacy notice.
+The former generic `/transcribe` audio-forwarding adapter has been removed from the active FastAPI app. Its old source file is retained only as an unused prototype; do not wire it into a deployment.
 
 ## Run locally
 
@@ -33,4 +23,4 @@ Open `/docs` for the interactive API documentation.
 
 ## Important limitations
 
-Speech transcription can be wrong. A transcript mismatch is not automatically a student's memorization mistake. This backend does not yet align audio to Quran ayat, validate recitation variants, grade Tajweed, or assess makharij. Qualified Quran teachers must validate any correction workflow.
+The backend does not perform Quran recitation recognition, ayah alignment, calibrated feedback, Tajweed grading or makharij assessment. The Flutter app shows only what the on-device SDK heard. Any future learner-facing feedback must use Quran Lab's documented calibrated engine and pass its published vectors, followed by qualified Qari review.
