@@ -1,7 +1,6 @@
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from app.asr import transcribe_audio
 from app.compare import compare_recitation
 
 app = FastAPI(
@@ -20,16 +19,6 @@ class CompareRequest(BaseModel):
 async def health() -> dict[str, str]:
     """Basic service health check."""
     return {"status": "ok", "service": "samee-ul-quran"}
-
-
-@app.post("/transcribe")
-async def transcribe(file: UploadFile = File(...)) -> dict:
-    """Forward a WAV recording to a configured ASR endpoint; no local audio storage."""
-    content = await file.read(15 * 1024 * 1024 + 1)
-    try:
-        return await transcribe_audio(content, file.content_type or "")
-    finally:
-        await file.close()
 
 
 @app.post("/compare-text")
