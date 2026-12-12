@@ -53,7 +53,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   TajweedHeads? _completedHeads;
   bool _referenceReady = false;
   String _referenceStatus = 'قرآنی حوالہ ابھی چیک نہیں ہوا۔';
-  String _finalTakeText = '';
   String _heard = '';
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
@@ -192,7 +191,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       if (!mounted) return;
       setState(() {
         _listening = false;
-        _finalTakeText = finalDecoded.text;
         _heard = finalDecoded.text;
         _status = _referenceReady
             ? 'آیت کا مکمل ٹیک موصول ہوا۔ حوالہ موجود ہے، مگر مستند اسکورنگ انجن ابھی شامل نہیں؛ غلطی کا خودکار فیصلہ بند ہے۔'
