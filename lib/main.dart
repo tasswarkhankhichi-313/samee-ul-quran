@@ -50,6 +50,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _downloading = false;
   bool _listening = false;
   bool _finishRequested = false;
+  TajweedHeads? _completedHeads;
   bool _referenceReady = false;
   String _referenceStatus = 'قرآنی حوالہ ابھی چیک نہیں ہوا۔';
   String _finalTakeText = '';
@@ -168,6 +169,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       }
       _activeSession = session;
       _finishRequested = false;
+      _completedHeads = null;
       setState(() {
         _loading = false;
         _listening = true;
@@ -183,7 +185,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
       // Finish returns whole-take heads for a future calibrated assessment.
       // Never score the per-chunk heads or decoded text as a correction.
-      final takeHeads = await session.finish();
+      final takeHeads = _finishRequested
+          ? _completedHeads!
+          : await session.finish();
       final finalDecoded = takeHeads.decoded();
       if (!mounted) return;
       setState(() {
@@ -219,7 +223,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     setState(() => _status = 'تلاوت ختم کی جا رہی ہے…');
     try {
       _finishRequested = true;
-      await session.finish();
+      _completedHeads = await session.finish();
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
