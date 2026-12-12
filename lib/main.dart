@@ -890,7 +890,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                           _SoundTokenChip(
                             label: _liveDecoded!.tokens[i].name,
                             settled: i < _liveDecoded!.settled,
-                            confidence: _liveDecoded!.tokens[i].confidence,
                           ),
                       ],
                     ),
@@ -970,12 +969,10 @@ class _SoundTokenChip extends StatelessWidget {
   const _SoundTokenChip({
     required this.label,
     required this.settled,
-    required this.confidence,
   });
 
   final String label;
   final bool settled;
-  final double confidence;
 
   @override
   Widget build(BuildContext context) {
