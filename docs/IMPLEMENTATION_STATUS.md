@@ -11,9 +11,9 @@ Last reviewed: 2026-12-11
 
 ## Implemented in repository
 - Flutter app shell and Urdu-first listening screen.
-- Safe real-time correction-flow state machine scaffold (`lib/src/correction_flow.dart`) with listening, verified correction playback, silent learner retry, teacher-review and completion states.
+- Safe correction-flow state machine (`lib/src/correction_flow.dart`) with listening, completed-ayah assessment, verified correction playback, silent learner retry, teacher-review and completion states. This follows Quran Lab's documented whole-take feedback timing; it does not yet perform calibrated scoring.
 - Unit tests for correction-flow transitions and rejection of incomplete correction evidence (`test/correction_flow_test.dart`).
-- Real-time correction workflow and validation gates documented in `docs/REALTIME_CORRECTION_FLOW.md`.
+- Calibrated whole-ayah correction workflow, timing limitation and integration gates documented in `docs/REALTIME_CORRECTION_FLOW.md`.
 - Quran Lab Flutter SDK dependency pinned to the 4.2.x line.
 - Key read from ignored local `quranlab.json`; no key is committed.
 - Model download/loading progress.
@@ -25,7 +25,11 @@ Last reviewed: 2026-12-11
 - Android build workflow sets minSdk 26 and package ID `org.sameeulquran.sameeulquran`.
 - FastAPI remote audio upload route removed from active app; backend is not used for learner audio.
 
-## Not yet verified
+## Not yet implemented or verified
+- Quran Lab's calibrated feedback algorithm and matching engine-vector tests are not integrated yet.
+- Whole-take SDK heads, calibration, reference lookup and context/preset handling are not yet connected to the correction flow.
+- Licensed reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
+- Mid-ayah interruption is not supported by Quran Lab's documented calibrated engine; first pilot correction is after each completed ayah take.
 - GitHub Actions build is running for the latest commit; success is not yet confirmed.
 - The portal's generated apps key has not been verified against Android package ID `org.sameeulquran.sameeulquran`.
 - The key has not been installed on a developer machine as local `quranlab.json`.
