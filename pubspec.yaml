@@ -22,6 +22,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/samee_ul_quran_icon.png
+    - assets/images/dashboard_reference.jpg
+    - assets/images/splash_reference.jpg
     - assets/images/zarar_digital_art.jpg
 
 flutter_launcher_icons:
