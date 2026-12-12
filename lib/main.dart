@@ -551,46 +551,157 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: AspectRatio(
-                aspectRatio: 9 / 10,
-                child: Image.asset(
-                  'assets/images/hifz_listening_screen.png',
-                  fit: BoxFit.contain,
-                  alignment: Alignment.topCenter,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: _surface,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.all(20),
-                    child: const Column(
-                      mainAxisSize: MainAxisSize.min,
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF0D4542), Color(0xFF062B2C)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: _gold.withValues(alpha: .75), width: 1.2),
+                boxShadow: [
+                  BoxShadow(color: _teal.withValues(alpha: .10), blurRadius: 18),
+                ],
+              ),
+              child: Column(
+                children: [
+                  const Icon(Icons.auto_stories_rounded, color: _gold, size: 38),
+                  const SizedBox(height: 5),
+                  const Text('قرآن سنیں، سیکھیں اور حفظ میں معاونت پائیں',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: _teal, fontSize: 13, height: 1.5)),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(child: _selectorChip('پارہ 1')),
+                      const SizedBox(width: 7),
+                      Expanded(child: _selectorChip('سورۃ الفاتحہ')),
+                      const SizedBox(width: 7),
+                      Expanded(child: _selectorChip('آیت 1–7')),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF082B2D),
+                      borderRadius: BorderRadius.circular(17),
+                      border: Border.all(color: _gold.withValues(alpha: .65)),
+                    ),
+                    child: Column(
                       children: [
-                        Icon(Icons.menu_book_rounded, size: 54, color: _gold),
-                        SizedBox(height: 12),
-                        Text('حفظ سنائیں', style: TextStyle(
-                          color: _gold, fontSize: 23,
-                          fontWeight: FontWeight.bold)),
+                        const Text('سورۃ الفاتحہ',
+                          style: TextStyle(color: _gold, fontSize: 14)),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(color: Colors.white, fontSize: 25,
+                            height: 2, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: const [
+                            _StepDot(label: 'بِسْمِ', active: true),
+                            _StepDot(label: 'اللّٰهِ'),
+                            _StepDot(label: 'الرَّحْمٰنِ'),
+                            _StepDot(label: 'الرَّحِيْمِ'),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  _LiveSoundWave(active: _listening),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: _miniAction('دوبارہ پڑھیں', Icons.replay,
+                        () => _showPageMessage(context, 'دہرائی کے لیے پہلے ماڈل تیار کریں۔'))),
+                      const SizedBox(width: 6),
+                      Expanded(child: _miniAction('سنیں', Icons.play_arrow,
+                        () => _showPageMessage(context, 'آڈیو تلاوت ابھی شامل نہیں۔'))),
+                      const SizedBox(width: 6),
+                      Expanded(child: _miniAction(_listening ? 'روکیں' : 'ریکارڈ',
+                        _listening ? Icons.pause : Icons.mic,
+                        _listening ? _stopTake : () => _runTake(useSample: false))),
+                      const SizedBox(width: 6),
+                      Expanded(child: _miniAction('ختم کریں', Icons.stop,
+                        _listening ? _stopTake : () => _showPageMessage(context, 'اس وقت کوئی ریکارڈنگ جاری نہیں۔'))),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF082B2D),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: _gold.withValues(alpha: .6)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text('تلاوت کی شناخت',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: _gold, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 7),
+                        Text(
+                          _listening ? 'آپ کی تلاوت سنی جا رہی ہے…' :
+                          (_heard.isNotEmpty ? 'ماڈل کی سنی ہوئی آواز نیچے دکھائی گئی ہے۔' :
+                          'ماڈل تیار ہونے کے بعد اپنی تلاوت شروع کریں۔'),
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(color: _teal, height: 1.6)),
+                        if (_heard.isNotEmpty) ...[
+                          const SizedBox(height: 6),
+                          Text(_heard, textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.right,
+                            style: const TextStyle(fontSize: 18, height: 1.7)),
+                        ],
+                        const SizedBox(height: 6),
+                        const Text(
+                          'خودکار درستگی کا اسکور ابھی فعال نہیں؛ مستند جانچ کے بغیر غلطی یا فیصد ظاہر نہیں کیا جائے گا۔',
+                          textAlign: TextAlign.right,
+                          style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.5)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Text('آیت کی پیش رفت', style: TextStyle(color: _teal)),
+                      const Spacer(),
+                      Text('1 / 7', style: TextStyle(color: _gold)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: const LinearProgressIndicator(
+                      value: 1 / 7, minHeight: 7,
+                      backgroundColor: Color(0xFF234747),
+                      valueColor: AlwaysStoppedAnimation<Color>(_teal),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'پہلا پارہ — حفظ کی مشق',
+            const Text('پہلا پارہ — حفظ کی مشق',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
-            ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             const Text(
-              'نیچے دیے گئے کنٹرولز سے ماڈل تیار کریں اور اپنی تلاوت سنائیں۔',
+              'ماڈل تیار کریں، پھر مائیکروفون کے ذریعے اپنی تلاوت سنائیں۔',
               textAlign: TextAlign.center,
               style: TextStyle(color: _teal, height: 1.5),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             Card(
               color: _surface,
               child: Padding(
@@ -816,6 +927,55 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   }
 }
 
+
+
+Widget _selectorChip(String label) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
+  decoration: BoxDecoration(
+    color: const Color(0xFF0B3435),
+    borderRadius: BorderRadius.circular(12),
+    border: Border.all(color: _gold.withValues(alpha: .65)),
+  ),
+  child: Text(label, textAlign: TextAlign.center,
+    style: const TextStyle(color: Colors.white, fontSize: 11)),
+);
+
+Widget _miniAction(String label, IconData icon, VoidCallback onTap) =>
+  FilledButton.tonal(
+    style: FilledButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 10),
+      backgroundColor: const Color(0xFF0B3435),
+      foregroundColor: _teal,
+      side: BorderSide(color: _gold.withValues(alpha: .6)),
+      textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+    ),
+    onPressed: onTap,
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 19), const SizedBox(height: 3), Text(label),
+    ]),
+  );
+
+void _showPageMessage(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+  );
+}
+
+class _StepDot extends StatelessWidget {
+  const _StepDot({required this.label, this.active = false});
+  final String label;
+  final bool active;
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Icon(active ? Icons.check_circle : Icons.radio_button_unchecked,
+        color: active ? _teal : Colors.white54, size: 17),
+      const SizedBox(height: 4),
+      Text(label, textDirection: TextDirection.rtl,
+        style: TextStyle(color: active ? _teal : Colors.white70, fontSize: 10)),
+    ],
+  );
+}
 
 class _SoundTokenChip extends StatelessWidget {
   const _SoundTokenChip({
