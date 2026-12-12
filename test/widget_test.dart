@@ -5,6 +5,9 @@ import 'package:samee_ul_quran/main.dart';
 void main() {
   testWidgets('shows the spiritual seven-card Quran dashboard', (tester) async {
     await tester.pumpWidget(const SameeUlQuranApp());
+    expect(find.text('SAMEE-UL-QURAN'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1900));
+    await tester.pumpAndSettle();
 
     expect(find.text('آپ کی قرآنی منزل'), findsOneWidget);
     expect(find.text('حفظ سنائیں'), findsOneWidget);
