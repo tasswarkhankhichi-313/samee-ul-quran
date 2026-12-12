@@ -12,6 +12,14 @@ void main() {
     expect(find.text('ترجمہ و تفسیر'), findsOneWidget);
     expect(find.text('کارکردگی رپورٹ'), findsOneWidget);
     expect(find.text('استاد کا حصہ'), findsOneWidget);
-    expect(find.text('ترتیبات'), findsWidgets);
+
+    // The settings tile is below the two-row grid and may be lazily built
+    // only after the dashboard is scrolled.
+    await tester.scrollUntilVisible(
+      find.text('ترتیبات'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('ترتیبات'), findsOneWidget);
   });
 }
