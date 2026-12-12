@@ -457,6 +457,13 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         return;
       }
       _activeSession = session;
+      // Tell Quran Lab which single ayah this take is intended to cover.
+      // This is usage attribution only; it does not score or validate recitation.
+      await session.reportRecited(
+        surah: 1,
+        ayahFrom: _selectedAyahIndex + 1,
+        ayahTo: _selectedAyahIndex + 1,
+      );
       _finishRequested = false;
       _completedHeads = null;
       setState(() {
@@ -532,6 +539,58 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       if (!mounted) return;
       setState(() => _error = e.toString());
     }
+  }
+
+  Widget _buildLiveTokenTrace() {
+    final decoded = _liveDecoded;
+    final tokens = decoded?.tokens ?? const [];
+    final settled = decoded?.settled ?? 0;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF082B2D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _teal.withValues(alpha: .35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('آواز کی لائیو ٹریکنگ',
+            textAlign: TextAlign.right,
+            style: TextStyle(color: _teal, fontSize: 15,
+              fontWeight: FontWeight.w600)),
+          const SizedBox(height: 5),
+          Text(
+            tokens.isEmpty
+              ? (_listening ? 'آواز کے یونٹس کا انتظار ہے…' :
+                 'تلاوت شروع ہونے پر سنے گئے صوتی یونٹس یہاں آئیں گے۔')
+              : 'مستحکم یونٹس: $settled / ${tokens.length}',
+            textAlign: TextAlign.right,
+            style: const TextStyle(color: Colors.white60, fontSize: 11)),
+          if (tokens.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 5,
+              runSpacing: 6,
+              children: List.generate(tokens.length, (index) {
+                final token = tokens[index];
+                return _SoundTokenChip(
+                  label: token.name,
+                  settled: index < settled,
+                );
+              }),
+            ),
+          ],
+          const SizedBox(height: 7),
+          const Text(
+            'یہ ماڈل کے شناخت کردہ صوتی یونٹس ہیں، قرآنی الفاظ کی تصدیق یا غلطی کا فیصلہ نہیں۔',
+            textAlign: TextAlign.right,
+            style: TextStyle(color: Colors.white54, fontSize: 10, height: 1.5)),
+        ],
+      ),
+    );
   }
 
   @override
@@ -648,6 +707,8 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   ),
                   const SizedBox(height: 14),
                   _LiveSoundWave(active: _listening),
+                  const SizedBox(height: 9),
+                  _buildLiveTokenTrace(),
                   const SizedBox(height: 8),
                   Text(
                     _listening ? '● آپ کی تلاوت سنی جا رہی ہے' :
