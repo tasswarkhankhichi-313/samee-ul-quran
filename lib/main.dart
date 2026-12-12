@@ -407,7 +407,8 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 border: Border.all(color: _gold.withValues(alpha: 0.35)),
               ),
               child: Text(
-                '$_referenceStatus\\nلوڈ شدہ آیات: $_juzAyahsLoaded / 148',
+                '$_referenceStatus\\nلوڈ شدہ آیات: $_juzAyahsLoaded / 148'
+                '\\nالفاظ: $_juzWordsLoaded | مدّ اندراجات: $_juzMaddEntries',
                 textAlign: TextAlign.right,
               ),
             ),
