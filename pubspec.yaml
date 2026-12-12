@@ -13,6 +13,7 @@ dependencies:
   quranlab_tajweedformer: ^4.2.0
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -21,3 +22,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/samee_ul_quran_icon.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/samee_ul_quran_icon.png"
+  adaptive_icon_background: "#071F22"
+  adaptive_icon_foreground: "assets/images/samee_ul_quran_icon.png"
+  min_sdk_android: 26
