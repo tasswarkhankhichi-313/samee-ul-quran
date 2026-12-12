@@ -39,6 +39,21 @@ def compare_recitation(reference_text: str, recognized_text: str) -> dict:
             "issues": [{"type": "not_recognized", "reference": reference, "recognized": []}],
         }
 
+    # A pure permutation is reported as an order difference rather than a
+    # misleading insertion/deletion pair. This is still text-only triage.
+    if reference != recognized and sorted(reference) == sorted(recognized):
+        return {
+            "status": "needs_review",
+            "message": "The supplied words appear in a different order. A qualified teacher must verify.",
+            "reference_words": len(reference),
+            "recognized_words": len(recognized),
+            "issues": [{
+                "type": "order",
+                "reference": reference,
+                "recognized": recognized,
+            }],
+        }
+
     matcher = SequenceMatcher(a=reference, b=recognized, autojunk=False)
     issues = []
     for tag, i1, i2, j1, j2 in matcher.get_opcodes():
