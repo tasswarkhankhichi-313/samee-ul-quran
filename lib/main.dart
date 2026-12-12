@@ -251,6 +251,16 @@ class FeaturePlaceholderPage extends StatelessWidget {
   }
 }
 
+const List<String> _fatihaAyahs = [
+  'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+  'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ',
+  'الرَّحْمٰنِ الرَّحِيْمِ',
+  'مٰلِكِ يَوْمِ الدِّيْنِ',
+  'اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَعِيْنُ',
+  'اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ',
+  'صِرَاطَ الَّذِيْنَ اَنْعَمْتَ عَلَيْهِمْ ۙ غَيْرِ الْمَغْضُوْبِ عَلَيْهِمْ وَلَا الضَّآلِّيْنَ',
+];
+
 class ListeningHomePage extends StatefulWidget {
   const ListeningHomePage({super.key});
 
@@ -279,7 +289,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
   String? _error;
-  String? _diagnostic;
+  int _selectedAyahIndex = 0;
 
   Future<TajweedClient> _getClient() async {
     if (_client != null) return _client!;
@@ -591,25 +601,48 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       const Text('سورۃ الفاتحہ',
                         style: TextStyle(color: _gold, fontSize: 14)),
                       const SizedBox(height: 12),
-                      const Text(
-                        'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ ۝١ '
-                        'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ ۝٢ '
-                        'الرَّحْمٰنِ الرَّحِيْمِ ۝٣ مٰلِكِ يَوْمِ الدِّيْنِ ۝٤ '
-                        'اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَعِيْنُ ۝٥ '
-                        'اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ ۝٦ '
-                        'صِرَاطَ الَّذِيْنَ اَنْعَمْتَ عَلَيْهِمْ ۙ '
-                        'غَيْرِ الْمَغْضُوْبِ عَلَيْهِمْ وَلَا الضَّآلِّيْنَ ۝٧',
+                      Text(
+                        _fatihaAyahs[_selectedAyahIndex],
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
-                        style: TextStyle(color: Colors.white, fontSize: 22,
-                          height: 2.05, fontWeight: FontWeight.w600),
+                        style: const TextStyle(color: Colors.white, fontSize: 27,
+                          height: 2.0, fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(height: 10),
-                      const Text(
-                        'آیات کا متن مطالعے کے لیے ہے؛ موجودہ شناختی ٹوکن کو آیت یا لفظ کی درست ٹریسنگ نہ سمجھیں۔',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white60, fontSize: 10.5,
-                          height: 1.5),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 7,
+                        runSpacing: 7,
+                        children: List.generate(7, (index) => InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: _listening || busy ? null : () => setState(() {
+                            _selectedAyahIndex = index;
+                            _heard = '';
+                            _liveDecoded = null;
+                          }),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: 36, height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: index == _selectedAyahIndex
+                                  ? _teal : Colors.transparent,
+                              border: Border.all(color: index == _selectedAyahIndex
+                                  ? _gold : _teal.withValues(alpha: .55)),
+                            ),
+                            child: Text('${index + 1}',
+                              style: TextStyle(
+                                color: index == _selectedAyahIndex
+                                    ? _background : Colors.white,
+                                fontWeight: FontWeight.bold)),
+                          ),
+                        )),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'آیت ${_selectedAyahIndex + 1} از 7',
+                        style: const TextStyle(color: _teal, fontSize: 12),
                       ),
                     ]),
                   ),
@@ -651,16 +684,35 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                         const SizedBox(height: 6),
                         Text(
                           _heard.isEmpty
-                            ? 'آپ کی تلاوت کے بعد ماڈل کی شناخت یہاں آئے گی۔'
-                            : _heard,
-                          textDirection: TextDirection.rtl,
+                            ? 'تلاوت مکمل ہونے پر شناختی نتیجہ یہاں محفوظ ہوگا۔'
+                            : 'تلاوت موصول ہوئی۔ تفصیلی صوتی شناخت نیچے دیکھی جا سکتی ہے۔',
                           textAlign: TextAlign.right,
                           style: const TextStyle(color: Colors.white,
-                            fontSize: 18, height: 1.8),
+                            fontSize: 15, height: 1.8),
                         ),
+                        if (_heard.isNotEmpty)
+                          Theme(
+                            data: Theme.of(context).copyWith(
+                              dividerColor: Colors.transparent,
+                            ),
+                            child: ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              iconColor: _teal,
+                              collapsedIconColor: _teal,
+                              title: const Text('ماڈل کی خام صوتی شناخت دیکھیں',
+                                textAlign: TextAlign.right,
+                                style: TextStyle(color: _teal, fontSize: 13)),
+                              children: [
+                                SelectableText(_heard,
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(color: Colors.white70,
+                                    fontSize: 15, height: 1.8)),
+                              ],
+                            ),
+                          ),
                         const SizedBox(height: 7),
                         const Text(
-                          'یہ صرف ماڈل کی صوتی شناخت ہے۔ ابھی اسے قرآن کے الفاظ سے ملانے، لفظ بہ لفظ ٹریسنگ یا غلطی کا فیصلہ کرنے کے لیے استعمال نہیں کیا جا رہا۔',
+                          'یہ صوتی شناخت ہے، قرآنی لفظ کی تصدیق یا تجوید کا فیصلہ نہیں۔ لفظ بہ لفظ ٹریسنگ صرف مستند alignment اور جانچی ہوئی calibration کے بعد فعال ہوگی۔',
                           textAlign: TextAlign.right,
                           style: TextStyle(color: Colors.white60,
                             fontSize: 11, height: 1.5),
@@ -672,14 +724,14 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   Row(children: [
                     const Text('سورۃ الفاتحہ', style: TextStyle(color: _teal)),
                     const Spacer(),
-                    Text(_listening ? 'تلاوت جاری' : '7 آیات',
+                    Text('آیت ${_selectedAyahIndex + 1} / 7',
                       style: const TextStyle(color: _gold)),
                   ]),
                   const SizedBox(height: 7),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: LinearProgressIndicator(
-                      value: _listening ? null : (_heard.isNotEmpty ? 1 : 0),
+                      value: (_selectedAyahIndex + 1) / 7,
                       minHeight: 7,
                       backgroundColor: const Color(0xFF234747),
                       valueColor: const AlwaysStoppedAnimation<Color>(_teal),
