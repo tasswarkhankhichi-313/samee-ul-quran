@@ -20,6 +20,9 @@ Last reviewed: 2026-12-11
 - SDK-provided sample-clip test without microphone.
 - Live microphone listening with a visible active indicator and stop control.
 - Display of the model's decoded output only.
+- Native Al-Fatihah study view with seven individually selectable ayahs; selected ayah is reported to Quran Lab with `session.reportRecited` for its documented usage statistics (not as an assessment).
+- Live phonetic token trace from `chunk.decoded.tokens`, with settled versus tentative token styling and per-token time/confidence available on tap/hover; this is sound-unit tracing, not Arabic word alignment.
+- Learner-controlled practice completion tracking for the seven Al-Fatihah ayahs; it records practice completion only and does not claim memorization correctness.
 - Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result.
 - Model calibration metadata is displayed (format, model id, contexts and presets) when supplied by the model.
 - On model load, the app fetches the Quran Lab reference pack and reads all Juz 1 phonetic records: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141. It validates non-empty word records, word indexes, unit/flag lengths, legal forms and madd unit indexes before counting ayahs, words and madd entries. This is reference-data structural validation only, not audio scoring.
