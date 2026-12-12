@@ -22,7 +22,8 @@ Last reviewed: 2026-12-11
 - Display of the model's decoded output only.
 - Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result.
 - Model calibration metadata is displayed (format, model id, contexts and presets) when supplied by the model.
-- On model load, the app fetches the Quran Lab reference pack and reads all Juz 1 phonetic records: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141. It counts ayahs, words and madd entries and reports pack coverage. This is reference loading only, not audio scoring.
+- On model load, the app fetches the Quran Lab reference pack and reads all Juz 1 phonetic records: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141. It validates non-empty word records, word indexes, unit/flag lengths, legal forms and madd unit indexes before counting ayahs, words and madd entries. This is reference-data structural validation only, not audio scoring.
+- The sample-clip action now reports a clear message when a model build supplies no sample clips instead of indexing an empty list.
 - SDK diagnostic report display.
 - GitHub Actions workflow for Flutter analysis, widget tests and Android debug APK build.
 - Android build workflow sets minSdk 26 and package ID `org.sameeulquran.sameeulquran`.
