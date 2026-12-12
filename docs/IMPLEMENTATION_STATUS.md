@@ -11,6 +11,9 @@ Last reviewed: 2026-12-11
 
 ## Implemented in repository
 - Flutter app shell and Urdu-first listening screen.
+- Safe real-time correction-flow state machine scaffold (`lib/src/correction_flow.dart`) with listening, verified correction playback, silent learner retry, teacher-review and completion states.
+- Unit tests for correction-flow transitions and rejection of incomplete correction evidence (`test/correction_flow_test.dart`).
+- Real-time correction workflow and validation gates documented in `docs/REALTIME_CORRECTION_FLOW.md`.
 - Quran Lab Flutter SDK dependency pinned to the 4.2.x line.
 - Key read from ignored local `quranlab.json`; no key is committed.
 - Model download/loading progress.
