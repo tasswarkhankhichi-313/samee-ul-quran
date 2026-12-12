@@ -1,11 +1,12 @@
-/// Safe orchestration contract for Samee-ul-Quran's future calibrated feedback engine.
+/// Orchestration only for the calibrated, whole-ayah feedback engine.
 ///
-/// This class does NOT detect mistakes. Only a validated engine adapter may
-/// submit a [VerifiedCorrection]. Never feed raw ASR transcript differences
-/// into [reportVerifiedCorrection].
+/// Quran Lab's documented calibrated flags are computed after a take ends.
+/// Do not call this from streaming chunk text or compare decoded text directly
+/// with Quran text. Only a validated engine adapter may submit a correction.
 enum CorrectionPhase {
   idle,
   listening,
+  reviewingTake,
   playingCorrection,
   awaitingRetry,
   needsTeacher,
@@ -25,10 +26,10 @@ class VerifiedCorrection {
   final CorrectionScope scope;
   final String referenceText;
 
-  /// ID for a licensed, verified recording of the exact correction passage.
+  /// ID of a licensed, verified reciter recording aligned to this passage.
   final String referenceAudioId;
 
-  /// Traceable result ID from the calibrated feedback engine.
+  /// Traceable result ID from the calibrated feedback engine and its vectors.
   final String evidenceId;
 
   bool get isUsable =>
@@ -57,11 +58,18 @@ class CorrectionFlow {
     _phase = CorrectionPhase.listening;
   }
 
-  /// Accepts only a complete, traceable correction from a validated adapter.
-  /// This is a gate, not a substitute for the official calibration algorithm.
-  void reportVerifiedCorrection(VerifiedCorrection correction) {
+  /// End the current ayah take before running the calibrated assessment.
+  void finishAyahTake() {
     if (_phase != CorrectionPhase.listening) {
-      throw StateError('Corrections can only be reported while listening.');
+      throw StateError('An ayah take can only finish while listening.');
+    }
+    _phase = CorrectionPhase.reviewingTake;
+  }
+
+  /// Accept only a traceable result from the official validated adapter.
+  void reportVerifiedCorrection(VerifiedCorrection correction) {
+    if (_phase != CorrectionPhase.reviewingTake) {
+      throw StateError('A correction can only be reported after take assessment.');
     }
     if (!correction.isUsable) {
       throw ArgumentError('Correction evidence and licensed audio are required.');
@@ -70,8 +78,7 @@ class CorrectionFlow {
     _phase = CorrectionPhase.playingCorrection;
   }
 
-  /// Call only after the reference audio has finished. The app must then be
-  /// silent and wait for the learner; it must not keep speaking over them.
+  /// Call after the reference recording finishes. The app then stays silent.
   void correctionAudioFinished() {
     if (_phase != CorrectionPhase.playingCorrection) {
       throw StateError('No correction audio is currently playing.');
@@ -79,28 +86,28 @@ class CorrectionFlow {
     _phase = CorrectionPhase.awaitingRetry;
   }
 
-  /// Learner retry begins; microphone becomes active again.
+  /// The learner retries the correction passage; mic becomes active again.
   void learnerRetryStarted() {
     if (_phase != CorrectionPhase.awaitingRetry) {
       throw StateError('The learner can retry only after correction audio.');
     }
+    _currentCorrection = null;
     _phase = CorrectionPhase.listening;
   }
 
-  /// Called only when the calibrated engine confirms the selected passage.
-  /// The session remains in listening mode for the next ayah.
+  /// The calibrated engine accepted the completed ayah; proceed to next ayah.
   void verifiedPassageAccepted() {
-    if (_phase != CorrectionPhase.listening) {
-      throw StateError('A passage can only be accepted while listening.');
+    if (_phase != CorrectionPhase.reviewingTake) {
+      throw StateError('A passage can only be accepted after take assessment.');
     }
     _currentCorrection = null;
+    _phase = CorrectionPhase.listening;
   }
 
-  /// Uncertain recognition must never be presented as a learner mistake.
-  /// Pause the automated judgment and request a teacher/retry decision.
+  /// Uncertain results must never be presented as learner mistakes.
   void requestTeacherReview() {
-    if (_phase != CorrectionPhase.listening) {
-      throw StateError('Teacher review can only be requested while listening.');
+    if (_phase != CorrectionPhase.reviewingTake) {
+      throw StateError('Teacher review can only follow take assessment.');
     }
     _currentCorrection = null;
     _phase = CorrectionPhase.needsTeacher;
