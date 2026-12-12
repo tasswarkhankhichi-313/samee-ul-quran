@@ -50,6 +50,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _downloading = false;
   bool _listening = false;
   bool _finishRequested = false;
+  bool _referenceReady = false;
+  String _referenceStatus = 'قرآنی حوالہ ابھی چیک نہیں ہوا۔';
+  String _finalTakeText = '';
   String _heard = '';
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
@@ -85,8 +88,24 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         });
       },
     );
+    // Quran Lab's reference pack is optional in the SDK build currently served.
+    // Fetch it only when the model exposes it; never fabricate a Quran reference.
+    final reference = model.reference;
+    var referenceReady = false;
+    var referenceStatus = 'اس ماڈل ورژن میں قرآنی حوالہ دستیاب نہیں؛ خودکار اصلاح بند رہے گی۔';
+    if (reference != null) {
+      try {
+        await reference.fetch();
+        referenceReady = true;
+        referenceStatus = 'قرآنی صوتی حوالہ ڈاؤن لوڈ اور تیار ہے؛ جانچ کا انجن ابھی منسلک نہیں۔';
+      } catch (e) {
+        referenceStatus = 'قرآنی حوالہ حاصل نہیں ہو سکا: $e';
+      }
+    }
     if (!mounted) return model;
     setState(() {
+      _referenceReady = referenceReady;
+      _referenceStatus = referenceStatus;
       _model = model;
       _downloading = false;
       _downloadProgress = 'ماڈل تیار ہے۔ بعد میں آف لائن بھی کام کر سکتا ہے۔';
@@ -164,13 +183,16 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
       // Finish returns whole-take heads for a future calibrated assessment.
       // Never score the per-chunk heads or decoded text as a correction.
-      if (!_finishRequested) {
-        await session.finish();
-      }
+      final takeHeads = await session.finish();
+      final finalDecoded = takeHeads.decoded();
       if (!mounted) return;
       setState(() {
         _listening = false;
-        _status = 'آیت کا مکمل آڈیو ٹیک موصول ہوا۔ فی الحال شناخت محفوظ ہے؛ مستند جانچ انضمام کے بعد دستیاب ہوگی۔';
+        _finalTakeText = finalDecoded.text;
+        _heard = finalDecoded.text;
+        _status = _referenceReady
+            ? 'آیت کا مکمل ٹیک موصول ہوا۔ حوالہ موجود ہے، مگر مستند اسکورنگ انجن ابھی شامل نہیں؛ غلطی کا خودکار فیصلہ بند ہے۔'
+            : 'آیت کا مکمل ٹیک موصول ہوا۔ قرآنی حوالہ دستیاب نہیں؛ صرف سنی گئی آواز دکھائی جا رہی ہے۔';
       });
     } catch (e) {
       if (!mounted) return;
@@ -324,6 +346,18 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 18),
+            const Text('قرآنی حوالہ اور جانچ کی حالت', style: TextStyle(fontSize: 17)),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: _surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _gold.withValues(alpha: 0.35)),
+              ),
+              child: Text(_referenceStatus, textAlign: TextAlign.right),
             ),
             const SizedBox(height: 18),
             const Text('ماڈل نے کیا سنا؟', style: TextStyle(fontSize: 17)),
