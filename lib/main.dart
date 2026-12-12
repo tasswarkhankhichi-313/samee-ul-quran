@@ -901,17 +901,6 @@ Widget _selectorDropdown<T>({
   ),
 );
 
-Widget _selectorChip(String label) => Container(
-  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
-  decoration: BoxDecoration(
-    color: const Color(0xFF0B3435),
-    borderRadius: BorderRadius.circular(12),
-    border: Border.all(color: _gold.withValues(alpha: .65)),
-  ),
-  child: Text(label, textAlign: TextAlign.center,
-    style: const TextStyle(color: Colors.white, fontSize: 11)),
-);
-
 Widget _miniAction(String label, IconData icon, VoidCallback onTap) =>
   FilledButton.tonal(
     style: FilledButton.styleFrom(
