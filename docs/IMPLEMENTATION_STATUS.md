@@ -20,7 +20,7 @@ Last reviewed: 2026-12-11
 - SDK-provided sample-clip test without microphone.
 - Live microphone listening with a visible active indicator and stop control.
 - Display of the model's decoded output only.
-- Listening sessions now request the five whole-take heads required by Quran Lab's calibrated base engine (`log_probs`, `inter1_log_probs`, `timing_log_probs`, `attr_qalqalah`, `gem`) and finish the take on auto-silence or Stop. The returned heads are not yet scored or converted into learner feedback.
+- Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result. The app checks whether `model.reference` exists and fetches it when available. No scoring or learner-facing correction is enabled.
 - SDK diagnostic report display.
 - GitHub Actions workflow for Flutter analysis, widget tests and Android debug APK build.
 - Android build workflow sets minSdk 26 and package ID `org.sameeulquran.sameeulquran`.
@@ -28,9 +28,9 @@ Last reviewed: 2026-12-11
 
 ## Not yet implemented or verified
 - Quran Lab's calibrated feedback algorithm and matching engine-vector tests are not integrated yet.
-- Whole-take SDK heads are now requested and the take is finished, but the returned heads, model calibration, reference lookup and context/preset handling are not yet connected to a scoring engine.
+- Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The SDK guide currently notes that the served model build may expose `model.reference == null`; the app now detects and reports this rather than inventing a reference.
 - Licensed reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
-- Mid-ayah interruption is not supported by Quran Lab's documented calibrated engine; first pilot correction is after each completed ayah take.
+- Immediate mid-ayah correction remains disabled until the exact streaming judge, calibration/reference data and published vectors are implemented and independently validated.
 - GitHub Actions build is running for the latest commit; success is not yet confirmed.
 - The portal's generated apps key has not been verified against Android package ID `org.sameeulquran.sameeulquran`.
 - The key has not been installed on a developer machine as local `quranlab.json`.
