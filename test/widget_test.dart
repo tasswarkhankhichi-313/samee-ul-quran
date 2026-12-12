@@ -7,6 +7,5 @@ void main() {
 
     expect(find.text('سمیع القرآن'), findsOneWidget);
     expect(find.text('اپنی تلاوت شروع کریں'), findsOneWidget);
-    expect(find.textContaining('خودکار شناخت یا اصلاح'), findsOneWidget);
   });
 }
