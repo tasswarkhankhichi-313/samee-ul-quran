@@ -153,16 +153,23 @@ class _SplashPageState extends State<SplashPage> {
 }
 
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 
-  void _openListening(BuildContext context) {
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  int _selectedNav = 2;
+
+  void _openListening() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ListeningHomePage()),
     );
   }
 
-  void _comingSoon(BuildContext context, String feature) {
+  void _comingSoon(String feature) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('$feature — یہ حصہ اگلے مرحلے میں تیار ہوگا۔'),
@@ -172,194 +179,371 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
+  void _selectNav(int index) {
+    setState(() => _selectedNav = index);
+    if (index == 2) return;
+    const labels = ['رپورٹ', 'استاد', 'ہوم', 'قرآن', 'ترتیبات'];
+    _comingSoon(labels[index]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF031A1B),
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF064B49), Color(0xFF062B2D), Color(0xFF03191B)],
+            colors: [Color(0xFF075B55), Color(0xFF063B39), Color(0xFF021719)],
           ),
         ),
         child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final compact = constraints.maxHeight < 760;
-              return ListView(
-                padding: EdgeInsets.fromLTRB(16, compact ? 8 : 12, 16, 18),
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 18),
+            children: [
+              _buildHero(),
+              const SizedBox(height: 14),
+              Row(
+                textDirection: TextDirection.rtl,
                 children: [
+                  const Expanded(
+                    child: Text(
+                      'آپ کی قرآنی منزل',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        color: Color(0xFFFFE8A2),
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
                   Container(
-                    padding: EdgeInsets.fromLTRB(16, compact ? 12 : 18, 16, compact ? 12 : 18),
+                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: _gold.withValues(alpha: .8), width: 1.4),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF12635D), Color(0xFF073638), Color(0xFF062528)],
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: _gold, width: 1.4),
+                      color: const Color(0xFF073B39),
+                    ),
+                    child: const Text(
+                      'پہلا پارہ',
+                      style: TextStyle(
+                        color: Color(0xFFFFE8A2),
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
                       ),
-                      boxShadow: [
-                        BoxShadow(color: const Color(0xFF00D9C1).withValues(alpha: .16),
-                          blurRadius: 22, spreadRadius: 1),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        const Icon(Icons.nightlight_round, color: Color(0xFFFFD978), size: 25),
-                        const SizedBox(height: 2),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: Image.asset(
-                            'assets/images/samee_ul_quran_icon.png',
-                            width: 76,
-                            height: 76,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        const Text('سَمِیعُ الْقُرآن',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFFFFE6A0), fontSize: 29,
-                            fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black54, blurRadius: 8)])),
-                        const SizedBox(height: 3),
-                        const Text('SAMEE-UL-QURAN',
-                          style: TextStyle(color: Color(0xFFFFD978), letterSpacing: 2.5,
-                            fontSize: 13, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: _gold.withValues(alpha: .85)),
-                            color: const Color(0xFF0A4947),
-                          ),
-                          child: const Text('قرآن سنیں، سیکھیں اور حفظ میں معاون',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFFFFE6A0), fontSize: 14,
-                              fontWeight: FontWeight.w600)),
-                        ),
-                      ],
                     ),
                   ),
-                  SizedBox(height: compact ? 12 : 18),
-                  Row(
-                    textDirection: TextDirection.rtl,
-                    children: [
-                      const Expanded(child: Text('آپ کی قرآنی منزل',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(color: Color(0xFFFFE6A0), fontSize: 20,
-                          fontWeight: FontWeight.bold))),
-                      Container(width: 46, height: 1.5, color: _gold),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 9),
-                        child: Text('پہلا پارہ', style: TextStyle(color: _teal, fontSize: 13)),
-                      ),
-                      Container(width: 46, height: 1.5, color: _gold),
-                    ],
-                  ),
-                  SizedBox(height: compact ? 10 : 14),
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: 11,
-                    mainAxisSpacing: 11,
-                    childAspectRatio: compact ? 1.32 : 1.18,
-                    children: [
-                      _DashboardTile(icon: Icons.graphic_eq_rounded, title: 'حفظ سنائیں',
-                        subtitle: 'اپنی تلاوت سنوائیں اور مشق کریں', accent: _teal,
-                        onTap: () => _openListening(context)),
-                      _DashboardTile(icon: Icons.menu_book_rounded, title: 'قرآن پڑھیں',
-                        subtitle: 'پارہ، سورت اور آیات', accent: _gold,
-                        onTap: () => _comingSoon(context, 'قرآن پڑھیں')),
-                      _DashboardTile(icon: Icons.repeat_rounded, title: 'سبق دہرائیں',
-                        subtitle: 'سبق، سبقی اور منزل', accent: const Color(0xFF9ED6B2),
-                        onTap: () => _comingSoon(context, 'سبق دہرائیں')),
-                      _DashboardTile(icon: Icons.auto_stories_rounded, title: 'ترجمہ و تفسیر',
-                        subtitle: 'مستند سنی مصادر', accent: const Color(0xFFE7C78A),
-                        onTap: () => _comingSoon(context, 'ترجمہ و تفسیر')),
-                      _DashboardTile(icon: Icons.insights_rounded, title: 'کارکردگی رپورٹ',
-                        subtitle: 'مشق، نتائج اور پیش رفت', accent: const Color(0xFF8BC9D1),
-                        onTap: () => _comingSoon(context, 'کارکردگی رپورٹ')),
-                      _DashboardTile(icon: Icons.school_rounded, title: 'استاد کا حصہ',
-                        subtitle: 'طلبہ کی نگرانی اور رہنمائی', accent: const Color(0xFFD8B0E8),
-                        onTap: () => _comingSoon(context, 'استاد کا حصہ')),
-                    ],
-                  ),
-                  const SizedBox(height: 11),
-                  _DashboardTile(
-                    icon: Icons.settings_rounded,
-                    title: 'ترتیبات',
-                    subtitle: 'زبان، رسم الخط، آواز، آف لائن سہولت اور رازداری',
-                    accent: _gold,
-                    wide: true,
-                    onTap: () => _comingSoon(context, 'ترتیبات'),
-                  ),
-                  const SizedBox(height: 13),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _gold.withValues(alpha: .9), width: 1.2),
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF0D514D), Color(0xFF082B30)],
-                      ),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: .25),
-                          blurRadius: 12, offset: const Offset(0, 5)),
-                      ],
-                    ),
-                    child: Row(
-                      textDirection: TextDirection.rtl,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            children: [
-                              const Icon(Icons.volunteer_activism_rounded,
-                                color: Color(0xFFFFD978), size: 25),
-                              const SizedBox(height: 4),
-                              const Text('مفت خدمت، صدقۂ جاریہ',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Color(0xFFFFE6A0),
-                                  fontSize: 16, fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                        Container(width: 1, height: 48,
-                          color: _gold.withValues(alpha: .75)),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              ShaderMask(
-                                shaderCallback: (bounds) => const LinearGradient(
-                                  colors: [Color(0xFF16D5F0), Color(0xFF8B62F4)],
-                                ).createShader(bounds),
-                                child: const Text('ZA',
-                                  style: TextStyle(color: Colors.white, fontSize: 32,
-                                    height: 1, fontWeight: FontWeight.w900,
-                                    letterSpacing: -2)),
-                              ),
-                              const SizedBox(height: 2),
-                              const Text('ZARAR DIGITAL ART',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.white,
-                                  fontSize: 10, letterSpacing: 1.3,
-                                  fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('یہ ایپ مکمل طور پر مفت اور بلا اشتہار ہے۔',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white54, fontSize: 11)),
                 ],
-              );
-            },
+              ),
+              const SizedBox(height: 11),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                childAspectRatio: 1.27,
+                children: [
+                  _DashboardTile(
+                    icon: Icons.graphic_eq_rounded,
+                    title: 'حفظ سنائیں',
+                    subtitle: 'اپنی تلاوت سنوائیں اور تصحیح کی مشق کریں',
+                    accent: const Color(0xFFFFD65F),
+                    onTap: _openListening,
+                  ),
+                  _DashboardTile(
+                    icon: Icons.menu_book_rounded,
+                    title: 'قرآن پڑھیں',
+                    subtitle: 'پارہ، سورت اور آیات سنیں اور پڑھیں',
+                    accent: const Color(0xFFFFD65F),
+                    onTap: () => _comingSoon('قرآن پڑھیں'),
+                  ),
+                  _DashboardTile(
+                    icon: Icons.repeat_rounded,
+                    title: 'سبق دہرائیں',
+                    subtitle: 'پڑھے ہوئے سبق کی مشق اور دہرائی',
+                    accent: const Color(0xFFFFD65F),
+                    onTap: () => _comingSoon('سبق دہرائیں'),
+                  ),
+                  _DashboardTile(
+                    icon: Icons.auto_stories_rounded,
+                    title: 'ترجمہ و تفسیر',
+                    subtitle: 'مستند ترجمہ اور مختصر تفسیر',
+                    accent: const Color(0xFFFFD65F),
+                    onTap: () => _comingSoon('ترجمہ و تفسیر'),
+                  ),
+                  _DashboardTile(
+                    icon: Icons.insights_rounded,
+                    title: 'کارکردگی رپورٹ',
+                    subtitle: 'اپنی ترقی، نتائج اور پیش رفت دیکھیں',
+                    accent: const Color(0xFFFFD65F),
+                    onTap: () => _comingSoon('کارکردگی رپورٹ'),
+                  ),
+                  _DashboardTile(
+                    icon: Icons.school_rounded,
+                    title: 'استاد کا حصہ',
+                    subtitle: 'طلبہ کی نگرانی اور رہنمائی',
+                    accent: const Color(0xFFFFD65F),
+                    onTap: () => _comingSoon('استاد کا حصہ'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 11),
+              _DashboardTile(
+                icon: Icons.settings_rounded,
+                title: 'ترتیبات',
+                subtitle: 'زبان، رسم الخط، آواز، آف لائن اور رازداری کے اختیارات',
+                accent: const Color(0xFFFFD65F),
+                wide: true,
+                onTap: () => _comingSoon('ترتیبات'),
+              ),
+              const SizedBox(height: 13),
+              _buildCharityFooter(),
+              const SizedBox(height: 18),
+              const Text(
+                'یہ ایپ مکمل طور پر مفت اور بلا اشتہار ہے۔',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70, fontSize: 11),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _buildBottomNavigation(),
+    );
+  }
+
+  Widget _buildHero() {
+    return Container(
+      height: 300,
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(170),
+          bottom: Radius.circular(28),
+        ),
+        border: Border.all(color: const Color(0xFFFFD76A), width: 1.8),
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF08736A), Color(0xFF06443F), Color(0xFF032B2D)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF00E0C4).withValues(alpha: .20),
+            blurRadius: 22,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(painter: _DashboardArchPainter()),
+          ),
+          Positioned(
+            top: 12,
+            left: 18,
+            child: Icon(Icons.nightlight_round, color: const Color(0xFFFFE18A), size: 25),
+          ),
+          Positioned(
+            top: 25,
+            right: 18,
+            child: Icon(Icons.nightlight_round, color: const Color(0xFFFFE18A), size: 25),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 24, 18, 15),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/samee_ul_quran_icon.png',
+                  width: 94,
+                  height: 94,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'سَمِیعُ الْقُرآن',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFFFE8A2),
+                    fontSize: 31,
+                    fontWeight: FontWeight.w900,
+                    shadows: [Shadow(color: Colors.black87, blurRadius: 8)],
+                  ),
+                ),
+                const SizedBox(height: 1),
+                const Text(
+                  'SAMEE-UL-QURAN',
+                  style: TextStyle(
+                    color: Color(0xFFFFD76A),
+                    fontSize: 14,
+                    letterSpacing: 2.1,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF07534E),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: const Color(0xFFFFD76A), width: 1.6),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 3)),
+                    ],
+                  ),
+                  child: const Text(
+                    'قرآن سنیں، سیکھیں اور حفظ میں معاون',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Color(0xFFFFE8A2),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 9),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.auto_awesome, color: Color(0xFFFFD76A), size: 15),
+                    const SizedBox(width: 8),
+                    Container(width: 34, height: 1.3, color: _gold),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      child: Text('بِسْمِ اللّٰهِ', style: TextStyle(color: Color(0xFFFFE8A2), fontSize: 14)),
+                    ),
+                    Container(width: 34, height: 1.3, color: _gold),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.auto_awesome, color: Color(0xFFFFD76A), size: 15),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCharityFooter() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFFFD76A), width: 1.7),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF07564F), Color(0xFF032A2D)],
+        ),
+        boxShadow: [
+          BoxShadow(color: _gold.withValues(alpha: .12), blurRadius: 16),
+        ],
+      ),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.volunteer_activism_rounded, color: Color(0xFFFFD76A), size: 29),
+                SizedBox(height: 4),
+                Text(
+                  'مفت خدمت، صدقۂ جاریہ',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFFFE8A2),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text('خدمتِ قرآن کے لیے ایک خیراتی کوشش',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white70, fontSize: 10)),
+              ],
+            ),
+          ),
+          Container(width: 1.4, height: 74, color: _gold.withValues(alpha: .8)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/images/zarar_digital_art.jpg',
+                height: 94,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Text(
+                  'ZARAR DIGITAL ART',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomNavigation() {
+    const items = [
+      (Icons.bar_chart_rounded, 'رپورٹ'),
+      (Icons.groups_rounded, 'استاد'),
+      (Icons.home_rounded, 'ہوم'),
+      (Icons.menu_book_rounded, 'قرآن'),
+      (Icons.settings_rounded, 'ترتیبات'),
+    ];
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF032426),
+        border: Border(top: BorderSide(color: Color(0xFFFFD76A), width: 1.1)),
+        boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 12, offset: Offset(0, -3))],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 76,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _selectNav(i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      margin: EdgeInsets.fromLTRB(3, i == _selectedNav ? 0 : 8, 3, i == _selectedNav ? 0 : 5),
+                      decoration: BoxDecoration(
+                        color: i == _selectedNav ? const Color(0xFF0B514B) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(i == 2 ? 22 : 12),
+                        border: i == _selectedNav
+                            ? Border.all(color: const Color(0xFFFFD76A), width: 1.5)
+                            : null,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(items[i].$1,
+                            color: i == _selectedNav ? const Color(0xFFFFD76A) : Colors.white,
+                            size: i == _selectedNav ? 29 : 24),
+                          const SizedBox(height: 3),
+                          Text(items[i].$2,
+                            style: TextStyle(
+                              color: i == _selectedNav ? const Color(0xFFFFE8A2) : Colors.white,
+                              fontSize: 11,
+                              fontWeight: i == _selectedNav ? FontWeight.bold : FontWeight.w500,
+                            )),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -390,21 +574,21 @@ class _DashboardTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(25),
         child: Ink(
-          padding: EdgeInsets.symmetric(horizontal: wide ? 15 : 11, vertical: wide ? 12 : 10),
+          padding: EdgeInsets.symmetric(horizontal: wide ? 15 : 10, vertical: wide ? 11 : 9),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF10514D), Color(0xFF082D31), Color(0xFF062528)],
+              colors: [Color(0xFF0A655D), Color(0xFF06433F), Color(0xFF03292D)],
             ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: accent.withValues(alpha: .72), width: 1.25),
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(color: accent.withValues(alpha: .95), width: 1.6),
             boxShadow: [
-              BoxShadow(color: accent.withValues(alpha: .10),
-                blurRadius: 13, offset: const Offset(0, 4)),
-              BoxShadow(color: Colors.black.withValues(alpha: .25),
+              BoxShadow(color: const Color(0xFF00DCC4).withValues(alpha: .12),
+                blurRadius: 14, offset: const Offset(0, 3)),
+              BoxShadow(color: Colors.black.withValues(alpha: .28),
                 blurRadius: 8, offset: const Offset(0, 4)),
             ],
           ),
@@ -412,35 +596,46 @@ class _DashboardTile extends StatelessWidget {
             textDirection: TextDirection.rtl,
             children: [
               Container(
-                width: wide ? 50 : 54,
-                height: wide ? 50 : 54,
+                width: wide ? 58 : 64,
+                height: wide ? 58 : 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accent.withValues(alpha: .10),
-                  border: Border.all(color: accent, width: 1.3),
-                  boxShadow: [BoxShadow(color: accent.withValues(alpha: .12), blurRadius: 10)],
+                  color: const Color(0xFF07524D),
+                  border: Border.all(color: accent, width: 2),
+                  boxShadow: [BoxShadow(color: accent.withValues(alpha: .2), blurRadius: 12)],
                 ),
-                child: Icon(icon, color: accent, size: wide ? 27 : 30),
+                child: Icon(icon, color: accent, size: wide ? 30 : 34),
               ),
-              SizedBox(width: wide ? 13 : 9),
+              SizedBox(width: wide ? 12 : 8),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, textAlign: TextAlign.right,
-                      style: const TextStyle(color: Color(0xFFFFE9B2),
-                        fontSize: 16, fontWeight: FontWeight.bold,
-                        shadows: [Shadow(color: Colors.black54, blurRadius: 5)])),
-                    const SizedBox(height: 4),
-                    Text(subtitle, textAlign: TextAlign.right,
-                      maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white70,
-                        fontSize: 10.5, height: 1.4)),
+                    Text(
+                      title,
+                      textAlign: TextAlign.right,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFFFFE8A2),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        shadows: [Shadow(color: Colors.black87, blurRadius: 5)],
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.right,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 10.5, height: 1.35),
+                    ),
                   ],
                 ),
               ),
-              if (wide) const SizedBox(width: 7),
+              if (wide) const SizedBox(width: 5),
               if (wide) Icon(Icons.chevron_left_rounded, color: accent, size: 25),
             ],
           ),
@@ -448,6 +643,53 @@ class _DashboardTile extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DashboardArchPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gold = Paint()
+      ..color = const Color(0xFFFFD76A).withValues(alpha: .45)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+    final path = Path()
+      ..moveTo(12, size.height * .40)
+      ..lineTo(12, size.height * .28)
+      ..quadraticBezierTo(12, size.height * .08, size.width * .25, size.height * .08)
+      ..quadraticBezierTo(size.width * .50, -size.height * .10, size.width * .75, size.height * .08)
+      ..quadraticBezierTo(size.width - 12, size.height * .08, size.width - 12, size.height * .28)
+      ..lineTo(size.width - 12, size.height * .40);
+    canvas.drawPath(path, gold);
+    final faint = Paint()
+      ..color = const Color(0xFFB8E4D5).withValues(alpha: .16)
+      ..style = PaintingStyle.fill;
+    final baseY = size.height * .76;
+    final towers = <Offset>[
+      Offset(size.width * .10, baseY - 24),
+      Offset(size.width * .20, baseY - 13),
+      Offset(size.width * .80, baseY - 13),
+      Offset(size.width * .90, baseY - 24),
+    ];
+    for (final p in towers) {
+      canvas.drawRect(Rect.fromLTWH(p.dx - 3, p.dy, 6, 28), faint);
+      canvas.drawCircle(Offset(p.dx, p.dy), 5, faint);
+      final spire = Path()
+        ..moveTo(p.dx - 5, p.dy)
+        ..lineTo(p.dx, p.dy - 12)
+        ..lineTo(p.dx + 5, p.dy);
+      canvas.drawPath(spire, faint);
+    }
+    final dome = Path()
+      ..moveTo(size.width * .30, baseY + 5)
+      ..quadraticBezierTo(size.width * .50, baseY - 62, size.width * .70, baseY + 5)
+      ..close();
+    canvas.drawPath(dome, faint);
+    canvas.drawRect(Rect.fromLTWH(size.width * .30, baseY + 4, size.width * .40, 18), faint);
+    canvas.drawLine(Offset(0, size.height - 14), Offset(size.width, size.height - 14), gold);
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashboardArchPainter oldDelegate) => false;
 }
 
 class ListeningHomePage extends StatefulWidget {
