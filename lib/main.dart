@@ -541,7 +541,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
               children: List.generate(tokens.length, (index) {
                 final token = tokens[index];
                 return Tooltip(
-                  message: '${token.firstMs} ms  •  ${(token.confidence * 100).toStringAsFixed(1)}٪',
+                  message: '${token.firstMs} ms  •  ${((token.confidence ?? 0) * 100).toStringAsFixed(1)}٪',
                   child: _SoundTokenChip(
                     label: token.name,
                     settled: index < settled,
