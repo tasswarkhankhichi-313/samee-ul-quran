@@ -279,11 +279,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _finishRequested = false;
   TajweedHeads? _completedHeads;
   bool _referenceReady = false;
-  String _referenceStatus = 'قرآنی حوالہ ابھی چیک نہیں ہوا۔';
-  String _calibrationStatus = 'ماڈل کی calibration ابھی چیک نہیں ہوئی۔';
-  int _juzAyahsLoaded = 0;
-  int _juzWordsLoaded = 0;
-  int _juzMaddEntries = 0;
   String _heard = '';
   TajweedDecoded? _liveDecoded;
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
@@ -343,17 +338,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     );
     // Quran Lab's reference pack is optional in the SDK build currently served.
     // Fetch it only when the model exposes it; never fabricate a Quran reference.
-    final calibration = model.calibration;
-    final calibrationStatus = calibration == null
-        ? 'اس ماڈل میں calibration دستیاب نہیں؛ خودکار اصلاح بند ہے۔'
-        : 'Calibration: ${calibration.format} | Model: ${calibration.modelId ?? "نامعلوم"} | Contexts: ${calibration.contexts.join(", ")} | Presets: ${calibration.presets.join(", ")}';
-
     final reference = model.reference;
     var referenceReady = false;
-    var referenceStatus = 'اس ماڈل ورژن میں قرآنی حوالہ دستیاب نہیں؛ خودکار اصلاح بند رہے گی۔';
     var juzAyahs = 0;
-    var juzWords = 0;
-    var juzMadd = 0;
     if (reference != null) {
       try {
         await reference.fetch();
@@ -365,8 +352,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
           _validateReferenceAyah(1, ayah, words);
           await reference.crossAyah(1, ayah);
           juzAyahs++;
-          juzWords += words.length;
-          juzMadd += words.fold<int>(0, (sum, word) => sum + word.madd.length);
         }
         for (var ayah = 1; ayah <= 141; ayah++) {
           final words = await reference.words(2, ayah);
@@ -377,21 +362,12 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
           juzMadd += words.fold<int>(0, (sum, word) => sum + word.madd.length);
         }
         referenceReady = juzAyahs == 148;
-        referenceStatus = referenceReady
-            ? 'پہلے پارے کا صوتی حوالہ مکمل لوڈ ہوا: 148 آیات، $juzWords الفاظ، $juzMadd مدّ اندراجات۔ یہ حوالہ جاتی ڈیٹا ہے، خودکار غلطی کا فیصلہ نہیں۔'
-            : 'پہلے پارے کا حوالہ نامکمل ہے؛ خودکار اصلاح بند ہے۔';
       } catch (e) {
-        referenceStatus = 'قرآنی حوالہ حاصل یا پڑھا نہیں جا سکا: $e';
       }
     }
     if (!mounted) return model;
     setState(() {
       _referenceReady = referenceReady;
-      _referenceStatus = referenceStatus;
-      _calibrationStatus = calibrationStatus;
-      _juzAyahsLoaded = juzAyahs;
-      _juzWordsLoaded = juzWords;
-      _juzMaddEntries = juzMadd;
       _model = model;
       _downloading = false;
       _downloadProgress = 'ماڈل تیار ہے۔ بعد میں آف لائن بھی کام کر سکتا ہے۔';
@@ -523,18 +499,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     try {
       _finishRequested = true;
       _completedHeads = await session.finish();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString());
-    }
-  }
-
-  Future<void> _showDiagnosis() async {
-    try {
-      final client = await _getClient();
-      final report = await client.diagnose();
-      if (!mounted) return;
-      setState(() => _diagnostic = report.json);
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
@@ -879,28 +843,6 @@ Widget _miniAction(String label, IconData icon, VoidCallback onTap) =>
       Icon(icon, size: 19), const SizedBox(height: 3), Text(label),
     ]),
   );
-
-void _showPageMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
-  );
-}
-
-class _StepDot extends StatelessWidget {
-  const _StepDot({required this.label, this.active = false});
-  final String label;
-  final bool active;
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Icon(active ? Icons.check_circle : Icons.radio_button_unchecked,
-        color: active ? _teal : Colors.white54, size: 17),
-      const SizedBox(height: 4),
-      Text(label, textDirection: TextDirection.rtl,
-        style: TextStyle(color: active ? _teal : Colors.white70, fontSize: 10)),
-    ],
-  );
-}
 
 class _SoundTokenChip extends StatelessWidget {
   const _SoundTokenChip({
