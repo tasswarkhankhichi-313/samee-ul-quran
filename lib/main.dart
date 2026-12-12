@@ -478,7 +478,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 'assets/images/zarar_digital_art.jpg',
                 height: 94,
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Text(
+                errorBuilder: (_, _, _) => const Text(
                   'ZARAR DIGITAL ART',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
