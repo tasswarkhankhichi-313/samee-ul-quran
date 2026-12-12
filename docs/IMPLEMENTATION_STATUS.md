@@ -20,6 +20,7 @@ Last reviewed: 2026-12-11
 - SDK-provided sample-clip test without microphone.
 - Live microphone listening with a visible active indicator and stop control.
 - Display of the model's decoded output only.
+- Listening sessions now request the five whole-take heads required by Quran Lab's calibrated base engine (`log_probs`, `inter1_log_probs`, `timing_log_probs`, `attr_qalqalah`, `gem`) and finish the take on auto-silence or Stop. The returned heads are not yet scored or converted into learner feedback.
 - SDK diagnostic report display.
 - GitHub Actions workflow for Flutter analysis, widget tests and Android debug APK build.
 - Android build workflow sets minSdk 26 and package ID `org.sameeulquran.sameeulquran`.
@@ -27,7 +28,7 @@ Last reviewed: 2026-12-11
 
 ## Not yet implemented or verified
 - Quran Lab's calibrated feedback algorithm and matching engine-vector tests are not integrated yet.
-- Whole-take SDK heads, calibration, reference lookup and context/preset handling are not yet connected to the correction flow.
+- Whole-take SDK heads are now requested and the take is finished, but the returned heads, model calibration, reference lookup and context/preset handling are not yet connected to a scoring engine.
 - Licensed reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
 - Mid-ayah interruption is not supported by Quran Lab's documented calibrated engine; first pilot correction is after each completed ayah take.
 - GitHub Actions build is running for the latest commit; success is not yet confirmed.
