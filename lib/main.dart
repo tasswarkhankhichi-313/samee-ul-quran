@@ -868,9 +868,17 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   _LiveSoundWave(active: _listening),
                   const SizedBox(height: 12),
                   const Text(
-                    'ماڈل کے شناخت کردہ صوتی ٹوکن',
+                    'تلاوت کے دوران شناختی اشارے',
                     textAlign: TextAlign.right,
-                    style: TextStyle(color: _teal, fontSize: 13),
+                    style: TextStyle(color: _teal, fontSize: 14,
+                      fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'یہ ٹوکن ماڈل کی تجرباتی صوتی شناخت ہیں؛ انہیں قرآن کے درست الفاظ یا غلطی کا حتمی فیصلہ نہ سمجھیں۔',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(color: Colors.white60, fontSize: 11,
+                      height: 1.5),
                   ),
                   const SizedBox(height: 8),
                   if (_liveDecoded == null || _liveDecoded!.tokens.isEmpty)
@@ -895,9 +903,16 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     ),
                   const SizedBox(height: 10),
                   Text(
-                    'مستحکم ٹوکن: ${_liveDecoded?.settled ?? 0} / ${_liveDecoded?.tokens.length ?? 0}',
+                    'مستحکم شناختی ٹوکن: ${_liveDecoded?.settled ?? 0} / ${_liveDecoded?.tokens.length ?? 0}',
                     textAlign: TextAlign.right,
                     style: const TextStyle(color: Colors.white60, fontSize: 11),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'نوٹ: متحرک ساؤنڈ ویو مائیکروفون کے فعال ہونے کا بصری اشارہ ہے، یہ حقیقی آواز کی شدت (volume) کا گراف نہیں۔',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(color: Colors.white54, fontSize: 10.5,
+                      height: 1.5),
                   ),
                 ],
               ),
