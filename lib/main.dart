@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:quranlab_tajweedformer/quranlab_tajweedformer.dart';
 
@@ -461,6 +463,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   int _juzWordsLoaded = 0;
   int _juzMaddEntries = 0;
   String _heard = '';
+  TajweedDecoded? _liveDecoded;
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
   String? _error;
@@ -602,6 +605,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       _loading = true;
       _error = null;
       _heard = '';
+      _liveDecoded = null;
       _status = 'ماڈل تیار کیا جا رہا ہے…';
     });
 
@@ -643,7 +647,10 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
       await for (final chunk in session.chunks) {
         if (!mounted) return;
-        setState(() => _heard = chunk.decoded.text);
+        setState(() {
+          _heard = chunk.decoded.text;
+          _liveDecoded = chunk.decoded;
+        });
       }
 
       // Finish returns whole-take heads for a future calibrated assessment.
@@ -656,6 +663,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       setState(() {
         _listening = false;
         _heard = finalDecoded.text;
+        _liveDecoded = finalDecoded;
         _status = _referenceReady
             ? 'آیت کا مکمل ٹیک موصول ہوا۔ حوالہ موجود ہے، مگر مستند اسکورنگ انجن ابھی شامل نہیں؛ غلطی کا خودکار فیصلہ بند ہے۔'
             : 'آیت کا مکمل ٹیک موصول ہوا۔ قرآنی حوالہ دستیاب نہیں؛ صرف سنی گئی آواز دکھائی جا رہی ہے۔';
@@ -793,16 +801,18 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       label: const Text('اپنی تلاوت شروع کریں'),
                     ),
                     if (_listening) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 14),
                       const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.graphic_eq, color: _teal),
+                          Icon(Icons.mic, color: _teal),
                           SizedBox(width: 8),
-                          Text('مائیکروفون فعال ہے'),
+                          Text('آپ کی تلاوت سنی جا رہی ہے'),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
+                      _LiveSoundWave(active: _listening),
+                      const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: _stopTake,
                         icon: const Icon(Icons.stop_circle_outlined),
@@ -842,10 +852,62 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
               ),
             ),
             const SizedBox(height: 18),
+            const Text('تلاوت کی لائیو ٹریکنگ', style: TextStyle(fontSize: 17)),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: _surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: _teal.withValues(alpha: 0.42)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _LiveSoundWave(active: _listening),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'ماڈل کے شناخت کردہ صوتی ٹوکن',
+                    textAlign: TextAlign.right,
+                    style: TextStyle(color: _teal, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  if (_liveDecoded == null || _liveDecoded!.tokens.isEmpty)
+                    const Text(
+                      'تلاوت شروع ہونے پر آواز کی شناخت یہاں ظاہر ہوگی۔',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: Colors.white60, height: 1.7),
+                    )
+                  else
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      textDirection: TextDirection.rtl,
+                      spacing: 7,
+                      runSpacing: 9,
+                      children: [
+                        for (var i = 0; i < _liveDecoded!.tokens.length; i++)
+                          _SoundTokenChip(
+                            label: _liveDecoded!.tokens[i].name,
+                            settled: i < _liveDecoded!.settled,
+                            confidence: _liveDecoded!.tokens[i].confidence,
+                          ),
+                      ],
+                    ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'مستحکم ٹوکن: ${_liveDecoded?.settled ?? 0} / ${_liveDecoded?.tokens.length ?? 0}',
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(color: Colors.white60, fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             const Text('ماڈل نے کیا سنا؟', style: TextStyle(fontSize: 17)),
             const SizedBox(height: 8),
             Container(
-              constraints: const BoxConstraints(minHeight: 110),
+              constraints: const BoxConstraints(minHeight: 90),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: _surface,
@@ -853,10 +915,10 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 border: Border.all(color: _teal.withValues(alpha: 0.35)),
               ),
               child: SelectableText(
-                _heard.isEmpty ? 'نمونہ یا اپنی تلاوت کے بعد شناخت شدہ آواز یہاں ظاہر ہوگی۔' : _heard,
+                _heard.isEmpty ? 'شناخت شدہ آواز یہاں ظاہر ہوگی۔' : _heard,
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.rtl,
-                style: const TextStyle(fontSize: 22, height: 1.8),
+                style: const TextStyle(fontSize: 20, height: 1.8),
               ),
             ),
             if (_error != null) ...[
@@ -901,4 +963,136 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       ),
     );
   }
+}
+
+
+class _SoundTokenChip extends StatelessWidget {
+  const _SoundTokenChip({
+    required this.label,
+    required this.settled,
+    required this.confidence,
+  });
+
+  final String label;
+  final bool settled;
+  final double confidence;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = settled ? _teal : _gold;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: settled ? .16 : .07),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: .75)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: settled ? const Color(0xFFE5FFF8) : Colors.white60,
+          fontSize: 18,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveSoundWave extends StatefulWidget {
+  const _LiveSoundWave({required this.active});
+
+  final bool active;
+
+  @override
+  State<_LiveSoundWave> createState() => _LiveSoundWaveState();
+}
+
+class _LiveSoundWaveState extends State<_LiveSoundWave>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    );
+    if (widget.active) _controller.repeat();
+  }
+
+  @override
+  void didUpdateWidget(covariant _LiveSoundWave oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !_controller.isAnimating) {
+      _controller.repeat();
+    } else if (!widget.active && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 76,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF082B2D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _teal.withValues(alpha: .28)),
+      ),
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) => CustomPaint(
+          painter: _WavePainter(
+            phase: _controller.value * 2 * math.pi,
+            active: widget.active,
+          ),
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+}
+
+class _WavePainter extends CustomPainter {
+  const _WavePainter({required this.phase, required this.active});
+
+  final double phase;
+  final bool active;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..color = _teal.withValues(alpha: active ? .95 : .48);
+    const bars = 40;
+    final centerY = size.height / 2;
+    final gap = size.width / (bars + 1);
+    for (var i = 0; i < bars; i++) {
+      final envelope = math.sin((i + 1) * math.pi / (bars + 1)).abs();
+      final motion = active
+          ? (.18 + .82 * (math.sin(phase + i * .58).abs()))
+          : .18;
+      final height = 5 + (size.height * .40 * envelope * motion);
+      final x = gap * (i + 1);
+      canvas.drawLine(
+        Offset(x, centerY - height / 2),
+        Offset(x, centerY + height / 2),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WavePainter oldDelegate) =>
+      oldDelegate.phase != phase || oldDelegate.active != active;
 }
