@@ -358,11 +358,10 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
           _validateReferenceAyah(2, ayah, words);
           await reference.crossAyah(2, ayah);
           juzAyahs++;
-          juzWords += words.length;
-          juzMadd += words.fold<int>(0, (sum, word) => sum + word.madd.length);
         }
         referenceReady = juzAyahs == 148;
-      } catch (e) {
+      } catch (_) {
+        referenceReady = false;
       }
     }
     if (!mounted) return model;
