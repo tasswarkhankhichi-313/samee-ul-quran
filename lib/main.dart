@@ -53,6 +53,10 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   TajweedHeads? _completedHeads;
   bool _referenceReady = false;
   String _referenceStatus = 'قرآنی حوالہ ابھی چیک نہیں ہوا۔';
+  String _calibrationStatus = 'ماڈل کی calibration ابھی چیک نہیں ہوئی۔';
+  int _juzAyahsLoaded = 0;
+  int _juzWordsLoaded = 0;
+  int _juzMaddEntries = 0;
   String _heard = '';
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
@@ -90,22 +94,53 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     );
     // Quran Lab's reference pack is optional in the SDK build currently served.
     // Fetch it only when the model exposes it; never fabricate a Quran reference.
+    final calibration = model.calibration;
+    final calibrationStatus = calibration == null
+        ? 'اس ماڈل میں calibration دستیاب نہیں؛ خودکار اصلاح بند ہے۔'
+        : 'Calibration: ${calibration.format} | Model: ${calibration.modelId ?? "نامعلوم"} | Contexts: ${calibration.contexts.join(", ")} | Presets: ${calibration.presets.join(", ")}';
+
     final reference = model.reference;
     var referenceReady = false;
     var referenceStatus = 'اس ماڈل ورژن میں قرآنی حوالہ دستیاب نہیں؛ خودکار اصلاح بند رہے گی۔';
+    var juzAyahs = 0;
+    var juzWords = 0;
+    var juzMadd = 0;
     if (reference != null) {
       try {
         await reference.fetch();
-        referenceReady = true;
-        referenceStatus = 'قرآنی صوتی حوالہ ڈاؤن لوڈ اور تیار ہے؛ جانچ کا انجن ابھی منسلک نہیں۔';
+        // Juz 1: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141.
+        // Load every phonetic reference record; this verifies pack coverage,
+        // but does not score learner audio or declare recitation errors.
+        for (var ayah = 1; ayah <= 7; ayah++) {
+          final words = await reference.words(1, ayah);
+          await reference.crossAyah(1, ayah);
+          juzAyahs++;
+          juzWords += words.length;
+          juzMadd += words.fold<int>(0, (sum, word) => sum + word.madd.length);
+        }
+        for (var ayah = 1; ayah <= 141; ayah++) {
+          final words = await reference.words(2, ayah);
+          await reference.crossAyah(2, ayah);
+          juzAyahs++;
+          juzWords += words.length;
+          juzMadd += words.fold<int>(0, (sum, word) => sum + word.madd.length);
+        }
+        referenceReady = juzAyahs == 148;
+        referenceStatus = referenceReady
+            ? 'پہلے پارے کا صوتی حوالہ مکمل لوڈ ہوا: 148 آیات، $juzWords الفاظ، $juzMadd مدّ اندراجات۔ یہ حوالہ جاتی ڈیٹا ہے، خودکار غلطی کا فیصلہ نہیں۔'
+            : 'پہلے پارے کا حوالہ نامکمل ہے؛ خودکار اصلاح بند ہے۔';
       } catch (e) {
-        referenceStatus = 'قرآنی حوالہ حاصل نہیں ہو سکا: $e';
+        referenceStatus = 'قرآنی حوالہ حاصل یا پڑھا نہیں جا سکا: $e';
       }
     }
     if (!mounted) return model;
     setState(() {
       _referenceReady = referenceReady;
       _referenceStatus = referenceStatus;
+      _calibrationStatus = calibrationStatus;
+      _juzAyahsLoaded = juzAyahs;
+      _juzWordsLoaded = juzWords;
+      _juzMaddEntries = juzMadd;
       _model = model;
       _downloading = false;
       _downloadProgress = 'ماڈل تیار ہے۔ بعد میں آف لائن بھی کام کر سکتا ہے۔';
@@ -350,7 +385,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
               ),
             ),
             const SizedBox(height: 18),
-            const Text('قرآنی حوالہ اور جانچ کی حالت', style: TextStyle(fontSize: 17)),
+            const Text('ماڈل کی Calibration', style: TextStyle(fontSize: 17)),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.all(12),
@@ -359,7 +394,22 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: _gold.withValues(alpha: 0.35)),
               ),
-              child: Text(_referenceStatus, textAlign: TextAlign.right),
+              child: Text(_calibrationStatus, textAlign: TextAlign.right),
+            ),
+            const SizedBox(height: 18),
+            const Text('پہلے پارے کا صوتی حوالہ', style: TextStyle(fontSize: 17)),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: _surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _gold.withValues(alpha: 0.35)),
+              ),
+              child: Text(
+                '$_referenceStatus\\nلوڈ شدہ آیات: $_juzAyahsLoaded / 148',
+                textAlign: TextAlign.right,
+              ),
             ),
             const SizedBox(height: 18),
             const Text('ماڈل نے کیا سنا؟', style: TextStyle(fontSize: 17)),
