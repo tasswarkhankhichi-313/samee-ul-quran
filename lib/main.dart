@@ -664,6 +664,16 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                         style: const TextStyle(color: Colors.white, fontSize: 27,
                           height: 2.0, fontWeight: FontWeight.w600),
                       ),
+                      if (_selectedSurah == 2)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 18),
+                          child: Text(
+                            'سورۃ البقرہ کی آیت کا مستند عربی متن اگلے ڈیٹا مرحلے میں شامل کیا جائے گا۔ فی الحال اس آیت کا صوتی سیشن اور حوالہ منتخب ہے؛ یہاں کوئی غیر مصدقہ متن نہیں دکھایا جا رہا۔',
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl,
+                            style: TextStyle(color: _teal, fontSize: 14, height: 1.8),
+                          ),
+                        ),
                       const SizedBox(height: 12),
                       if (_selectedSurah == 1) Wrap(
                         alignment: WrapAlignment.center,
