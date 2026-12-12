@@ -20,15 +20,17 @@ Last reviewed: 2026-12-11
 - SDK-provided sample-clip test without microphone.
 - Live microphone listening with a visible active indicator and stop control.
 - Display of the model's decoded output only.
-- Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result. The app checks whether `model.reference` exists and fetches it when available. No scoring or learner-facing correction is enabled.
+- Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result.
+- Model calibration metadata is displayed (format, model id, contexts and presets) when supplied by the model.
+- On model load, the app fetches the Quran Lab reference pack and reads all Juz 1 phonetic records: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141. It counts ayahs, words and madd entries and reports pack coverage. This is reference loading only, not audio scoring.
 - SDK diagnostic report display.
 - GitHub Actions workflow for Flutter analysis, widget tests and Android debug APK build.
 - Android build workflow sets minSdk 26 and package ID `org.sameeulquran.sameeulquran`.
 - FastAPI remote audio upload route removed from active app; backend is not used for learner audio.
 
 ## Not yet implemented or verified
-- Quran Lab's calibrated feedback algorithm and matching engine-vector tests are not integrated yet.
-- Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The SDK guide currently notes that the served model build may expose `model.reference == null`; the app now detects and reports this rather than inventing a reference.
+- The app-owned calibrated audio-to-reference judge is not implemented. Quran Lab's SDK exposes calibration metadata and phonetic reference records but does not itself align or compare them with learner audio. Reference-pack conformance vectors are not a substitute for judge validation.
+- Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The app detects missing calibration/reference and reports it rather than inventing data.
 - Licensed reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
 - Immediate mid-ayah correction remains disabled until the exact streaming judge, calibration/reference data and published vectors are implemented and independently validated.
 - GitHub Actions build is running for the latest commit; success is not yet confirmed.
