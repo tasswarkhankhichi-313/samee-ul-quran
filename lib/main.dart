@@ -180,32 +180,44 @@ class DashboardPage extends StatelessWidget {
         ),
         child: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 28),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
             children: [
               Row(
+                textDirection: TextDirection.rtl,
                 children: [
                   Container(
-                    width: 48,
-                    height: 48,
+                    width: 50,
+                    height: 50,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: _gold.withValues(alpha: 0.12),
-                      border: Border.all(color: _gold.withValues(alpha: 0.65)),
+                      border: Border.all(color: _gold.withValues(alpha: 0.7)),
                     ),
-                    child: const Icon(Icons.menu_book_rounded, color: _gold, size: 27),
+                    child: const Icon(Icons.menu_book_rounded, color: _gold, size: 28),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('سَمِیعُ الْقُرآن', style: TextStyle(
-                          color: Color(0xFFFFE8A8), fontSize: 23,
-                          fontWeight: FontWeight.bold,
-                        )),
-                        Text('SAMEE-UL-QURAN', style: TextStyle(
-                          color: _teal, fontSize: 10, letterSpacing: 2.1,
-                        )),
+                        Text(
+                          'سَمِیعُ الْقُرآن',
+                          style: TextStyle(
+                            color: Color(0xFFFFE8A8),
+                            fontSize: 23,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'SAMEE-UL-QURAN',
+                          style: TextStyle(
+                            color: _teal,
+                            fontSize: 10,
+                            letterSpacing: 2.1,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -216,54 +228,116 @@ class DashboardPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               Container(
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: _gold.withValues(alpha: 0.42)),
+                  border: Border.all(color: _gold.withValues(alpha: 0.48)),
                   gradient: const LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [Color(0xFF145052), Color(0xFF0B292D)],
+                    colors: [Color(0xFF18595A), Color(0xFF0B292D)],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.22),
-                      blurRadius: 18,
+                      color: Colors.black.withValues(alpha: 0.24),
+                      blurRadius: 20,
                       offset: const Offset(0, 9),
                     ),
                   ],
                 ),
                 child: const Column(
                   children: [
-                    Icon(Icons.auto_awesome, color: _gold, size: 22),
-                    SizedBox(height: 8),
-                    Text('السلام علیکم ورحمۃ اللہ', textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFFFFE8A8), fontSize: 21,
-                        fontWeight: FontWeight.w600)),
-                    SizedBox(height: 8),
-                    Text('آئیے قرآنِ کریم کے حفظ اور دہرائی کا سفر شروع کریں',
+                    Icon(Icons.auto_awesome_rounded, color: _gold, size: 24),
+                    SizedBox(height: 9),
+                    Text(
+                      'السلام علیکم ورحمۃ اللہ',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.7)),
-                    SizedBox(height: 13),
-                    Text('پہلا پارہ  •  ابتدائی آزمائشی مرحلہ',
-                      style: TextStyle(color: _teal, fontSize: 12)),
+                      style: TextStyle(
+                        color: Color(0xFFFFE8A8),
+                        fontSize: 21,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'آئیے قرآنِ کریم کے حفظ اور دہرائی کا سفر شروع کریں',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.8),
+                    ),
+                    SizedBox(height: 15),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Color(0x3322C7B5),
+                        borderRadius: BorderRadius.all(Radius.circular(30)),
+                        border: Border.fromBorderSide(
+                          BorderSide(color: Color(0x6675D6C5)),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                        child: Text(
+                          'پہلا پارہ  •  ابتدائی آزمائشی مرحلہ',
+                          style: TextStyle(color: Color(0xFFB7F0E5), fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+                decoration: BoxDecoration(
+                  color: _surface.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _teal.withValues(alpha: 0.22)),
+                ),
+                child: const Row(
+                  textDirection: TextDirection.rtl,
+                  children: [
+                    Icon(Icons.lock_outline_rounded, color: _teal, size: 21),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'فی الحال پہلے پارے کی آزمائش دستیاب ہے۔ باقی پارے اگلے مراحل میں شامل ہوں گے۔',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.7),
+                      ),
+                    ),
                   ],
                 ),
               ),
               const SizedBox(height: 22),
-              const Text('آپ کی قرآنی منزل', textAlign: TextAlign.right,
-                style: TextStyle(color: Color(0xFFFFE8A8), fontSize: 18,
-                  fontWeight: FontWeight.w600)),
-              const SizedBox(height: 12),
+              const Row(
+                textDirection: TextDirection.rtl,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'آپ کی قرآنی منزل',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        color: Color(0xFFFFE8A8),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '۷ حصے',
+                    style: TextStyle(color: _teal, fontSize: 12),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 13),
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 1.12,
+                childAspectRatio: 1.08,
                 children: [
                   _DashboardTile(
                     icon: Icons.graphic_eq_rounded,
@@ -275,7 +349,7 @@ class DashboardPage extends StatelessWidget {
                   _DashboardTile(
                     icon: Icons.menu_book_rounded,
                     title: 'قرآن پڑھیں',
-                    subtitle: 'پارہ اور آیات',
+                    subtitle: 'پارہ، سورت اور آیات',
                     accent: _gold,
                     onTap: () => _comingSoon(context, 'قرآن پڑھیں'),
                   ),
@@ -319,10 +393,31 @@ class DashboardPage extends StatelessWidget {
                 onTap: () => _comingSoon(context, 'ترتیبات'),
               ),
               const SizedBox(height: 22),
-              const Text(
-                'یہ خدمت مکمل طور پر مفت اور بلا اشتہار، صدقۂ جاریہ کی نیت سے پیش کی جا رہی ہے۔',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFFD8B76A), height: 1.7, fontSize: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0D292B),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _gold.withValues(alpha: 0.25)),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(Icons.volunteer_activism_outlined, color: _gold, size: 23),
+                    SizedBox(height: 8),
+                    Text(
+                      'مفت خدمت، صدقۂ جاریہ',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFFFFE8A8), fontSize: 14,
+                        fontWeight: FontWeight.w600),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'یہ ایپ مکمل طور پر مفت اور بلا اشتہار ہے۔',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white60, height: 1.7, fontSize: 12),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
