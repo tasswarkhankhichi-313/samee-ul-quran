@@ -284,8 +284,11 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
   String? _error;
-  int _selectedAyahIndex = 0;
-  final Set<int> _practiceCompletedAyahs = <int>{};
+  int _selectedSurah = 1;
+  int _selectedAyah = 1;
+  final Set<String> _practiceCompletedAyahs = <String>{};
+  String get _selectedPracticeKey => '$_selectedSurah:$_selectedAyah';
+  int get _selectedSurahAyahCount => _selectedSurah == 1 ? 7 : 141;
 
   Future<TajweedClient> _getClient() async {
     if (_client != null) return _client!;
@@ -436,9 +439,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       // Tell Quran Lab which single ayah this take is intended to cover.
       // This is usage attribution only; it does not score or validate recitation.
       await session.reportRecited(
-        surah: 1,
-        ayahFrom: _selectedAyahIndex + 1,
-        ayahTo: _selectedAyahIndex + 1,
+        surah: _selectedSurah,
+        ayahFrom: _selectedAyah,
+        ayahTo: _selectedAyah,
       );
       _finishRequested = false;
       _completedHeads = null;
@@ -608,11 +611,37 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       fontWeight: FontWeight.bold)),
                   const SizedBox(height: 14),
                   Row(children: [
-                    Expanded(child: _selectorChip('پارہ 1')),
-                    const SizedBox(width: 6),
-                    Expanded(child: _selectorChip('سورۃ الفاتحہ')),
-                    const SizedBox(width: 6),
-                    Expanded(child: _selectorChip('آیات 1–7')),
+                    Expanded(child: _selectorDropdown<int>(
+                      value: _selectedSurah,
+                      items: const [
+                        DropdownMenuItem(value: 1, child: Text('الفاتحہ')),
+                        DropdownMenuItem(value: 2, child: Text('البقرہ')),
+                      ],
+                      onChanged: _listening || busy ? null : (value) {
+                        if (value == null) return;
+                        setState(() {
+                          _selectedSurah = value;
+                          _selectedAyah = 1;
+                          _heard = '';
+                          _liveDecoded = null;
+                        });
+                      },
+                    )),
+                    const SizedBox(width: 7),
+                    Expanded(child: _selectorDropdown<int>(
+                      value: _selectedAyah,
+                      items: List.generate(_selectedSurahAyahCount, (i) =>
+                        DropdownMenuItem(value: i + 1,
+                          child: Text('آیت ${i + 1}'))),
+                      onChanged: _listening || busy ? null : (value) {
+                        if (value == null) return;
+                        setState(() {
+                          _selectedAyah = value;
+                          _heard = '';
+                          _liveDecoded = null;
+                        });
+                      },
+                    )),
                   ]),
                   const SizedBox(height: 14),
                   Container(
@@ -624,25 +653,26 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       border: Border.all(color: _gold.withValues(alpha: .55)),
                     ),
                     child: Column(children: [
-                      const Text('سورۃ الفاتحہ',
-                        style: TextStyle(color: _gold, fontSize: 14)),
+                      Text(_selectedSurah == 1 ? 'سورۃ الفاتحہ' : 'سورۃ البقرہ',
+                        style: const TextStyle(color: _gold, fontSize: 14)),
                       const SizedBox(height: 12),
-                      Text(
-                        _fatihaAyahs[_selectedAyahIndex],
+                      if (_selectedSurah == 1)
+                        Text(
+                        _fatihaAyahs[_selectedAyah - 1],
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
                         style: const TextStyle(color: Colors.white, fontSize: 27,
                           height: 2.0, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 12),
-                      Wrap(
+                      if (_selectedSurah == 1) Wrap(
                         alignment: WrapAlignment.center,
                         spacing: 7,
                         runSpacing: 7,
                         children: List.generate(7, (index) => InkWell(
                           borderRadius: BorderRadius.circular(20),
                           onTap: _listening || busy ? null : () => setState(() {
-                            _selectedAyahIndex = index;
+                            _selectedAyah = index + 1;
                             _heard = '';
                             _liveDecoded = null;
                           }),
@@ -652,14 +682,14 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: index == _selectedAyahIndex
+                              color: index + 1 == _selectedAyah
                                   ? _teal : Colors.transparent,
-                              border: Border.all(color: index == _selectedAyahIndex
+                              border: Border.all(color: index + 1 == _selectedAyah
                                   ? _gold : _teal.withValues(alpha: .55)),
                             ),
                             child: Text('${index + 1}',
                               style: TextStyle(
-                                color: index == _selectedAyahIndex
+                                color: index + 1 == _selectedAyah
                                     ? _background : Colors.white,
                                 fontWeight: FontWeight.bold)),
                           ),
@@ -667,7 +697,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'آیت ${_selectedAyahIndex + 1} از 7',
+                        'آیت $_selectedAyah از $_selectedSurahAyahCount',
                         style: const TextStyle(color: _teal, fontSize: 12),
                       ),
                     ]),
@@ -752,7 +782,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   Row(children: [
                     const Text('مشق کی پیش رفت', style: TextStyle(color: _teal)),
                     const Spacer(),
-                    Text('${_practiceCompletedAyahs.length} / 7 آیات',
+                    Text('${_practiceCompletedAyahs.length} / 148 آیات',
                       style: const TextStyle(color: _gold)),
                   ]),
                   CheckboxListTile(
@@ -763,12 +793,12 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     title: const Text('اس آیت کی مشق مکمل',
                       textAlign: TextAlign.right,
                       style: TextStyle(color: Colors.white70, fontSize: 13)),
-                    value: _practiceCompletedAyahs.contains(_selectedAyahIndex),
+                    value: _practiceCompletedAyahs.contains(_selectedPracticeKey),
                     onChanged: _listening ? null : (value) => setState(() {
                       if (value == true) {
-                        _practiceCompletedAyahs.add(_selectedAyahIndex);
+                        _practiceCompletedAyahs.add(_selectedPracticeKey);
                       } else {
-                        _practiceCompletedAyahs.remove(_selectedAyahIndex);
+                        _practiceCompletedAyahs.remove(_selectedPracticeKey);
                       }
                     }),
                   ),
@@ -776,7 +806,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: LinearProgressIndicator(
-                      value: _practiceCompletedAyahs.length / 7,
+                      value: _practiceCompletedAyahs.length / 148,
                       minHeight: 7,
                       backgroundColor: const Color(0xFF234747),
                       valueColor: const AlwaysStoppedAnimation<Color>(_teal),
@@ -837,6 +867,29 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     );
   }
 }
+
+Widget _selectorDropdown<T>({
+  required T value,
+  required List<DropdownMenuItem<T>> items,
+  required ValueChanged<T?>? onChanged,
+}) => Container(
+  padding: const EdgeInsets.symmetric(horizontal: 7),
+  decoration: BoxDecoration(
+    color: const Color(0xFF0B3435),
+    borderRadius: BorderRadius.circular(12),
+    border: Border.all(color: _gold.withValues(alpha: .65)),
+  ),
+  child: DropdownButton<T>(
+    value: value,
+    items: items,
+    onChanged: onChanged,
+    isExpanded: true,
+    underline: const SizedBox.shrink(),
+    dropdownColor: _surface,
+    style: const TextStyle(color: Colors.white, fontSize: 12),
+    iconEnabledColor: _gold,
+  ),
+);
 
 Widget _selectorChip(String label) => Container(
   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
