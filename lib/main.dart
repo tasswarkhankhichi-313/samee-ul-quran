@@ -175,251 +175,178 @@ class DashboardPage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF0B3435), _background, Color(0xFF061719)],
+            colors: [Color(0xFF064B49), Color(0xFF062B2D), Color(0xFF03191B)],
           ),
         ),
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 30),
-            children: [
-              Row(
-                textDirection: TextDirection.rtl,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxHeight < 760;
+              return ListView(
+                padding: EdgeInsets.fromLTRB(16, compact ? 8 : 12, 16, 18),
                 children: [
                   Container(
-                    width: 50,
-                    height: 50,
+                    padding: EdgeInsets.fromLTRB(16, compact ? 12 : 18, 16, compact ? 12 : 18),
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _gold.withValues(alpha: 0.12),
-                      border: Border.all(color: _gold.withValues(alpha: 0.7)),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: _gold.withValues(alpha: .8), width: 1.4),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF12635D), Color(0xFF073638), Color(0xFF062528)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(color: const Color(0xFF00D9C1).withValues(alpha: .16),
+                          blurRadius: 22, spreadRadius: 1),
+                      ],
                     ),
-                    child: const Icon(Icons.menu_book_rounded, color: _gold, size: 28),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'سَمِیعُ الْقُرآن',
-                          style: TextStyle(
-                            color: Color(0xFFFFE8A8),
-                            fontSize: 23,
-                            fontWeight: FontWeight.bold,
+                        const Icon(Icons.nightlight_round, color: Color(0xFFFFD978), size: 25),
+                        const SizedBox(height: 2),
+                        const Icon(Icons.menu_book_rounded, color: Color(0xFFFFE7A5), size: 58),
+                        const SizedBox(height: 2),
+                        const Text('سَمِیعُ الْقُرآن',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFFFFE6A0), fontSize: 29,
+                            fontWeight: FontWeight.bold, shadows: [Shadow(color: Colors.black54, blurRadius: 8)])),
+                        const SizedBox(height: 3),
+                        const Text('SAMEE-UL-QURAN',
+                          style: TextStyle(color: Color(0xFFFFD978), letterSpacing: 2.5,
+                            fontSize: 13, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            border: Border.all(color: _gold.withValues(alpha: .85)),
+                            color: const Color(0xFF0A4947),
+                          ),
+                          child: const Text('قرآن سنیں، سیکھیں اور حفظ میں معاون',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Color(0xFFFFE6A0), fontSize: 14,
+                              fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: compact ? 12 : 18),
+                  Row(
+                    textDirection: TextDirection.rtl,
+                    children: [
+                      const Expanded(child: Text('آپ کی قرآنی منزل',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(color: Color(0xFFFFE6A0), fontSize: 20,
+                          fontWeight: FontWeight.bold))),
+                      Container(width: 46, height: 1.5, color: _gold),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 9),
+                        child: Text('پہلا پارہ', style: TextStyle(color: _teal, fontSize: 13)),
+                      ),
+                      Container(width: 46, height: 1.5, color: _gold),
+                    ],
+                  ),
+                  SizedBox(height: compact ? 10 : 14),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisSpacing: 11,
+                    mainAxisSpacing: 11,
+                    childAspectRatio: compact ? 1.32 : 1.18,
+                    children: [
+                      _DashboardTile(icon: Icons.graphic_eq_rounded, title: 'حفظ سنائیں',
+                        subtitle: 'اپنی تلاوت سنوائیں اور مشق کریں', accent: _teal,
+                        onTap: () => _openListening(context)),
+                      _DashboardTile(icon: Icons.menu_book_rounded, title: 'قرآن پڑھیں',
+                        subtitle: 'پارہ، سورت اور آیات', accent: _gold,
+                        onTap: () => _comingSoon(context, 'قرآن پڑھیں')),
+                      _DashboardTile(icon: Icons.repeat_rounded, title: 'سبق دہرائیں',
+                        subtitle: 'سبق، سبقی اور منزل', accent: const Color(0xFF9ED6B2),
+                        onTap: () => _comingSoon(context, 'سبق دہرائیں')),
+                      _DashboardTile(icon: Icons.auto_stories_rounded, title: 'ترجمہ و تفسیر',
+                        subtitle: 'مستند سنی مصادر', accent: const Color(0xFFE7C78A),
+                        onTap: () => _comingSoon(context, 'ترجمہ و تفسیر')),
+                      _DashboardTile(icon: Icons.insights_rounded, title: 'کارکردگی رپورٹ',
+                        subtitle: 'مشق، نتائج اور پیش رفت', accent: const Color(0xFF8BC9D1),
+                        onTap: () => _comingSoon(context, 'کارکردگی رپورٹ')),
+                      _DashboardTile(icon: Icons.school_rounded, title: 'استاد کا حصہ',
+                        subtitle: 'طلبہ کی نگرانی اور رہنمائی', accent: const Color(0xFFD8B0E8),
+                        onTap: () => _comingSoon(context, 'استاد کا حصہ')),
+                    ],
+                  ),
+                  const SizedBox(height: 11),
+                  _DashboardTile(
+                    icon: Icons.settings_rounded,
+                    title: 'ترتیبات',
+                    subtitle: 'زبان، رسم الخط، آواز، آف لائن سہولت اور رازداری',
+                    accent: _gold,
+                    wide: true,
+                    onTap: () => _comingSoon(context, 'ترتیبات'),
+                  ),
+                  const SizedBox(height: 13),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _gold.withValues(alpha: .9), width: 1.2),
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF0D514D), Color(0xFF082B30)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withValues(alpha: .25),
+                          blurRadius: 12, offset: const Offset(0, 5)),
+                      ],
+                    ),
+                    child: Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              const Icon(Icons.volunteer_activism_rounded,
+                                color: Color(0xFFFFD978), size: 25),
+                              const SizedBox(height: 4),
+                              const Text('مفت خدمت، صدقۂ جاریہ',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Color(0xFFFFE6A0),
+                                  fontSize: 16, fontWeight: FontWeight.bold)),
+                            ],
                           ),
                         ),
-                        SizedBox(height: 2),
-                        Text(
-                          'SAMEE-UL-QURAN',
-                          style: TextStyle(
-                            color: _teal,
-                            fontSize: 10,
-                            letterSpacing: 2.1,
-                            fontWeight: FontWeight.w600,
+                        Container(width: 1, height: 48,
+                          color: _gold.withValues(alpha: .75)),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              ShaderMask(
+                                shaderCallback: (bounds) => const LinearGradient(
+                                  colors: [Color(0xFF16D5F0), Color(0xFF8B62F4)],
+                                ).createShader(bounds),
+                                child: const Text('ZA',
+                                  style: TextStyle(color: Colors.white, fontSize: 32,
+                                    height: 1, fontWeight: FontWeight.w900,
+                                    letterSpacing: -2)),
+                              ),
+                              const SizedBox(height: 2),
+                              const Text('ZARAR DIGITAL ART',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(color: Colors.white,
+                                  fontSize: 10, letterSpacing: 1.3,
+                                  fontWeight: FontWeight.bold)),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    tooltip: 'ترتیبات',
-                    onPressed: () => _comingSoon(context, 'ترتیبات'),
-                    icon: const Icon(Icons.settings_outlined, color: _gold),
-                  ),
+                  const SizedBox(height: 8),
+                  const Text('یہ ایپ مکمل طور پر مفت اور بلا اشتہار ہے۔',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white54, fontSize: 11)),
                 ],
-              ),
-              const SizedBox(height: 22),
-              Container(
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: _gold.withValues(alpha: 0.48)),
-                  gradient: const LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [Color(0xFF18595A), Color(0xFF0B292D)],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.24),
-                      blurRadius: 20,
-                      offset: const Offset(0, 9),
-                    ),
-                  ],
-                ),
-                child: const Column(
-                  children: [
-                    Icon(Icons.auto_awesome_rounded, color: _gold, size: 24),
-                    SizedBox(height: 9),
-                    Text(
-                      'السلام علیکم ورحمۃ اللہ',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xFFFFE8A8),
-                        fontSize: 21,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'آئیے قرآنِ کریم کے حفظ اور دہرائی کا سفر شروع کریں',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.8),
-                    ),
-                    SizedBox(height: 15),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Color(0x3322C7B5),
-                        borderRadius: BorderRadius.all(Radius.circular(30)),
-                        border: Border.fromBorderSide(
-                          BorderSide(color: Color(0x6675D6C5)),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                        child: Text(
-                          'پہلا پارہ  •  ابتدائی آزمائشی مرحلہ',
-                          style: TextStyle(color: Color(0xFFB7F0E5), fontSize: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-                decoration: BoxDecoration(
-                  color: _surface.withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: _teal.withValues(alpha: 0.22)),
-                ),
-                child: const Row(
-                  textDirection: TextDirection.rtl,
-                  children: [
-                    Icon(Icons.lock_outline_rounded, color: _teal, size: 21),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'فی الحال پہلے پارے کی آزمائش دستیاب ہے۔ باقی پارے اگلے مراحل میں شامل ہوں گے۔',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.7),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-              const Row(
-                textDirection: TextDirection.rtl,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'آپ کی قرآنی منزل',
-                      textAlign: TextAlign.right,
-                      style: TextStyle(
-                        color: Color(0xFFFFE8A8),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '۷ حصے',
-                    style: TextStyle(color: _teal, fontSize: 12),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 13),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.08,
-                children: [
-                  _DashboardTile(
-                    icon: Icons.graphic_eq_rounded,
-                    title: 'حفظ سنائیں',
-                    subtitle: 'اپنی تلاوت سنوائیں',
-                    accent: _teal,
-                    onTap: () => _openListening(context),
-                  ),
-                  _DashboardTile(
-                    icon: Icons.menu_book_rounded,
-                    title: 'قرآن پڑھیں',
-                    subtitle: 'پارہ، سورت اور آیات',
-                    accent: _gold,
-                    onTap: () => _comingSoon(context, 'قرآن پڑھیں'),
-                  ),
-                  _DashboardTile(
-                    icon: Icons.repeat_rounded,
-                    title: 'سبق دہرائیں',
-                    subtitle: 'سبق، سبقی اور منزل',
-                    accent: const Color(0xFF9ED6B2),
-                    onTap: () => _comingSoon(context, 'سبق دہرائیں'),
-                  ),
-                  _DashboardTile(
-                    icon: Icons.auto_stories_rounded,
-                    title: 'ترجمہ و تفسیر',
-                    subtitle: 'مستند سنی مصادر',
-                    accent: const Color(0xFFE7C78A),
-                    onTap: () => _comingSoon(context, 'ترجمہ و تفسیر'),
-                  ),
-                  _DashboardTile(
-                    icon: Icons.insights_rounded,
-                    title: 'کارکردگی رپورٹ',
-                    subtitle: 'مشق اور پیش رفت',
-                    accent: const Color(0xFF8BC9D1),
-                    onTap: () => _comingSoon(context, 'کارکردگی رپورٹ'),
-                  ),
-                  _DashboardTile(
-                    icon: Icons.school_outlined,
-                    title: 'استاد کا حصہ',
-                    subtitle: 'طلبہ کی نگرانی',
-                    accent: const Color(0xFFD8B0E8),
-                    onTap: () => _comingSoon(context, 'استاد کا حصہ'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _DashboardTile(
-                icon: Icons.tune_rounded,
-                title: 'ترتیبات',
-                subtitle: 'زبان، رسم الخط، آواز، آف لائن سہولت اور رازداری',
-                accent: _gold,
-                wide: true,
-                onTap: () => _comingSoon(context, 'ترتیبات'),
-              ),
-              const SizedBox(height: 22),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0D292B),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: _gold.withValues(alpha: 0.25)),
-                ),
-                child: const Column(
-                  children: [
-                    Icon(Icons.volunteer_activism_outlined, color: _gold, size: 23),
-                    SizedBox(height: 8),
-                    Text(
-                      'مفت خدمت، صدقۂ جاریہ',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFFFFE8A8), fontSize: 14,
-                        fontWeight: FontWeight.w600),
-                    ),
-                    SizedBox(height: 5),
-                    Text(
-                      'یہ ایپ مکمل طور پر مفت اور بلا اشتہار ہے۔',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white60, height: 1.7, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
       ),
@@ -450,52 +377,58 @@ class _DashboardTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         child: Ink(
-          padding: EdgeInsets.symmetric(horizontal: 15, vertical: wide ? 15 : 13),
+          padding: EdgeInsets.symmetric(horizontal: wide ? 15 : 11, vertical: wide ? 12 : 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF10383A).withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accent.withValues(alpha: 0.42)),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF10514D), Color(0xFF082D31), Color(0xFF062528)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: accent.withValues(alpha: .72), width: 1.25),
             boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.13),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
-              ),
+              BoxShadow(color: accent.withValues(alpha: .10),
+                blurRadius: 13, offset: const Offset(0, 4)),
+              BoxShadow(color: Colors.black.withValues(alpha: .25),
+                blurRadius: 8, offset: const Offset(0, 4)),
             ],
           ),
           child: Row(
             textDirection: TextDirection.rtl,
             children: [
               Container(
-                width: 46,
-                height: 46,
+                width: wide ? 50 : 54,
+                height: wide ? 50 : 54,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: accent.withValues(alpha: 0.12),
-                  border: Border.all(color: accent.withValues(alpha: 0.55)),
+                  color: accent.withValues(alpha: .10),
+                  border: Border.all(color: accent, width: 1.3),
+                  boxShadow: [BoxShadow(color: accent.withValues(alpha: .12), blurRadius: 10)],
                 ),
-                child: Icon(icon, color: accent, size: 25),
+                child: Icon(icon, color: accent, size: wide ? 27 : 30),
               ),
-              SizedBox(width: wide ? 14 : 10),
+              SizedBox(width: wide ? 13 : 9),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, textAlign: TextAlign.right,
-                      style: const TextStyle(color: Color(0xFFFFEBC0),
-                        fontSize: 16, fontWeight: FontWeight.w600)),
+                      style: const TextStyle(color: Color(0xFFFFE9B2),
+                        fontSize: 16, fontWeight: FontWeight.bold,
+                        shadows: [Shadow(color: Colors.black54, blurRadius: 5)])),
                     const SizedBox(height: 4),
                     Text(subtitle, textAlign: TextAlign.right,
-                      style: const TextStyle(color: Colors.white60,
-                        fontSize: 11, height: 1.45)),
+                      maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white70,
+                        fontSize: 10.5, height: 1.4)),
                   ],
                 ),
               ),
-              if (wide) const SizedBox(width: 8),
-              if (wide) Icon(Icons.chevron_left_rounded, color: accent),
+              if (wide) const SizedBox(width: 7),
+              if (wide) Icon(Icons.chevron_left_rounded, color: accent, size: 25),
             ],
           ),
         ),
