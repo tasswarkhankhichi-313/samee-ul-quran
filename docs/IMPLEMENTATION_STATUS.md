@@ -47,6 +47,12 @@ Last reviewed: 2026-12-11
 - Quran Lab sends anonymous usage counts/durations and error reports; these are always on according to its SDK docs.
 - The app must disclose this behaviour in its privacy notice and Google Play Data Safety declarations.
 
+## Calibrated feedback engine specification reviewed
+- Reviewed Quran Lab's current authoritative engine specification and recorded the exact integration gates in `docs/CALIBRATED_FEEDBACK_ENGINE.md`.
+- The documented engine scores only after a complete ayah take, using whole-take heads, dynamic model calibration, reference units and matching published engine vectors. Mid-recitation interruption is not supported by this calibrated workflow.
+- No learner-facing automatic flags or corrective audio have been enabled. Implementation remains blocked until the exact algorithm, matching vectors and licensed aligned recitation assets are integrated and validated.
+- GitHub Actions runs #42 and #43 completed successfully for backend tests and Android debug build; this confirms build/test success, not calibrated audio-scoring correctness.
+
 ## Critical feedback-engine requirement
 Never compare `chunk.decoded.text` directly with Quran text to decide a mistake. Never invent thresholds or use an LLM to judge recitation.
 Before enabling feedback:
