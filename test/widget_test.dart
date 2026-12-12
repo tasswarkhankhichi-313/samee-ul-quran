@@ -3,27 +3,36 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:samee_ul_quran/main.dart';
 
 void main() {
-  testWidgets('shows the spiritual seven-card Quran dashboard', (tester) async {
+  testWidgets('shows the supplied splash and exact dashboard artwork',
+      (tester) async {
     await tester.pumpWidget(const SameeUlQuranApp());
-    expect(find.text('SAMEE-UL-QURAN'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1900));
-    await tester.pumpAndSettle();
 
-    expect(find.text('آپ کی قرآنی منزل'), findsOneWidget);
-    expect(find.text('حفظ سنائیں'), findsOneWidget);
-    expect(find.text('قرآن پڑھیں'), findsOneWidget);
-    expect(find.text('سبق دہرائیں'), findsOneWidget);
-    expect(find.text('ترجمہ و تفسیر'), findsOneWidget);
-    expect(find.text('کارکردگی رپورٹ'), findsOneWidget);
-    expect(find.text('استاد کا حصہ'), findsOneWidget);
-
-    // The settings tile is below the two-row grid and may be lazily built
-    // only after the dashboard is scrolled.
-    await tester.scrollUntilVisible(
-      find.text('ترتیبات'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+    // The supplied splash is a single full-screen artwork, not separate text.
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/splash_reference.jpg',
+      ),
+      findsOneWidget,
     );
-    expect(find.text('ترتیبات'), findsOneWidget);
+
+    // Advance through the splash transition to the dashboard.
+    await tester.pump(const Duration(milliseconds: 2300));
+    await tester.pump();
+
+    // The dashboard is also rendered from the approved reference artwork.
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/dashboard_reference.jpg',
+      ),
+      findsOneWidget,
+    );
   });
 }
