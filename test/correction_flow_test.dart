@@ -9,15 +9,17 @@ void main() {
     evidenceId: 'calibrated-engine-result-001',
   );
 
-  test('plays verified correction, becomes silent, then listens to retry', () {
+  test('assesses completed ayah, plays correction, stays silent, then retries', () {
     final flow = CorrectionFlow();
-
     flow.startListening();
     expect(flow.microphoneShouldBeActive, isTrue);
 
+    flow.finishAyahTake();
+    expect(flow.phase, CorrectionPhase.reviewingTake);
+    expect(flow.microphoneShouldBeActive, isFalse);
+
     flow.reportVerifiedCorrection(correction);
     expect(flow.phase, CorrectionPhase.playingCorrection);
-    expect(flow.microphoneShouldBeActive, isFalse);
     expect(flow.correctionAudioShouldPlay, isTrue);
 
     flow.correctionAudioFinished();
@@ -30,10 +32,10 @@ void main() {
     expect(flow.microphoneShouldBeActive, isTrue);
   });
 
-  test('continues listening after a verified passage is accepted', () {
+  test('accepted completed ayah proceeds to next ayah listening', () {
     final flow = CorrectionFlow();
     flow.startListening();
-
+    flow.finishAyahTake();
     flow.verifiedPassageAccepted();
 
     expect(flow.phase, CorrectionPhase.listening);
@@ -41,9 +43,10 @@ void main() {
     expect(flow.currentCorrection, isNull);
   });
 
-  test('rejects correction without traceable evidence or reference audio', () {
+  test('rejects correction without traceable evidence or licensed audio', () {
     final flow = CorrectionFlow();
     flow.startListening();
+    flow.finishAyahTake();
 
     expect(
       () => flow.reportVerifiedCorrection(
@@ -56,13 +59,13 @@ void main() {
       ),
       throwsArgumentError,
     );
-    expect(flow.phase, CorrectionPhase.listening);
+    expect(flow.phase, CorrectionPhase.reviewingTake);
   });
 
   test('uncertain result goes to teacher review, not false correction', () {
     final flow = CorrectionFlow();
     flow.startListening();
-
+    flow.finishAyahTake();
     flow.requestTeacherReview();
 
     expect(flow.phase, CorrectionPhase.needsTeacher);
@@ -70,8 +73,9 @@ void main() {
     expect(flow.currentCorrection, isNull);
   });
 
-  test('cannot report an error when microphone is not listening', () {
+  test('cannot report a correction before a take is assessed', () {
     final flow = CorrectionFlow();
+    flow.startListening();
 
     expect(
       () => flow.reportVerifiedCorrection(correction),
