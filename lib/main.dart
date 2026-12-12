@@ -63,7 +63,7 @@ class _SplashPageState extends State<SplashPage> {
       body: SizedBox.expand(
         child: Image.asset(
           'assets/images/splash_reference.jpg',
-          fit: BoxFit.contain,
+          fit: BoxFit.cover,
           alignment: Alignment.center,
           errorBuilder: (_, error, stack) => const Center(
             child: Text('سمیع القرآن', style: TextStyle(
@@ -86,11 +86,9 @@ class DashboardPage extends StatelessWidget {
   }
 
   void _comingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature — یہ حصہ اگلے مرحلے میں تیار ہوگا۔'),
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: _surface,
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FeaturePlaceholderPage(feature: feature),
       ),
     );
   }
@@ -103,7 +101,7 @@ class DashboardPage extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final imageHeight = width * 16 / 9;
+            final imageHeight = constraints.maxHeight;
             return SingleChildScrollView(
               child: SizedBox(
                 width: width,
@@ -176,6 +174,77 @@ class DashboardPage extends StatelessWidget {
           onTap: onTap,
           splashColor: const Color(0x33FFE08A),
           highlightColor: const Color(0x22FFE08A),
+        ),
+      ),
+    );
+  }
+}
+
+class FeaturePlaceholderPage extends StatelessWidget {
+  const FeaturePlaceholderPage({super.key, required this.feature});
+
+  final String feature;
+
+  String get _description {
+    switch (feature) {
+      case 'قرآن پڑھیں':
+      case 'قرآن':
+        return 'قرآنِ کریم کی سورتوں اور آیات کا مطالعہ۔ پہلے پارے کا مطالعہ اگلے مرحلے میں فعال ہوگا۔';
+      case 'سبق دہرائیں':
+        return 'سبق، سبقی اور منزل کی دہرائی کے لیے یہ حصہ تیار کیا جا رہا ہے۔';
+      case 'ترجمہ و تفسیر':
+        return 'مستند اہلِ سنت مصادر کے ساتھ ترجمہ و تفسیر کا حصہ تیار کیا جا رہا ہے۔';
+      case 'کارکردگی رپورٹ':
+      case 'رپورٹ':
+        return 'آپ کی مشق اور پیش رفت کی رپورٹ یہاں دکھائی جائے گی۔';
+      case 'استاد کا حصہ':
+      case 'استاد':
+        return 'استاد کے لیے طلبہ کی نگرانی اور رہنمائی کا حصہ تیار کیا جا رہا ہے۔';
+      default:
+        return 'زبان، رسم الخط، آواز اور رازداری کی ترتیبات یہاں دستیاب ہوں گی۔';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF032C2B),
+      appBar: AppBar(
+        title: Text(feature),
+        centerTitle: true,
+        backgroundColor: const Color(0xFF032C2B),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.auto_stories_rounded, size: 72,
+                    color: _gold),
+                const SizedBox(height: 20),
+                Text(feature, textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: _gold, fontSize: 25,
+                      fontWeight: FontWeight.bold)),
+                const SizedBox(height: 12),
+                Text(_description, textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white70, fontSize: 16, height: 1.8)),
+                const SizedBox(height: 24),
+                const Text('یہ حصہ اگلی اپ ڈیٹ میں مکمل ہوگا۔',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: _teal, fontSize: 14)),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text('واپس ہوم پر جائیں'),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
