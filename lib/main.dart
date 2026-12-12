@@ -551,21 +551,46 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const SizedBox(height: 16),
-            const Icon(Icons.menu_book_rounded, size: 72, color: _gold),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: AspectRatio(
+                aspectRatio: 9 / 10,
+                child: Image.asset(
+                  'assets/images/hifz_listening_screen.png',
+                  fit: BoxFit.contain,
+                  alignment: Alignment.topCenter,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: _surface,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.all(20),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.menu_book_rounded, size: 54, color: _gold),
+                        SizedBox(height: 12),
+                        Text('حفظ سنائیں', style: TextStyle(
+                          color: _gold, fontSize: 23,
+                          fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 14),
             const Text(
-              'حفظ کی مشق، توجہ اور رہنمائی کے ساتھ',
+              'پہلا پارہ — حفظ کی مشق',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             const Text(
-              'ابتدائی آزمائشی نسخہ — پہلا پارہ',
+              'نیچے دیے گئے کنٹرولز سے ماڈل تیار کریں اور اپنی تلاوت سنائیں۔',
               textAlign: TextAlign.center,
-              style: TextStyle(color: _teal),
+              style: TextStyle(color: _teal, height: 1.5),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
             Card(
               color: _surface,
               child: Padding(
