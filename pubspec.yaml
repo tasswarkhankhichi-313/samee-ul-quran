@@ -23,6 +23,7 @@ flutter:
   assets:
     - assets/images/samee_ul_quran_icon.png
     - assets/images/dashboard_reference.jpg
+    - assets/images/hifz_listening_screen.png
     - assets/images/splash_reference.jpg
     - assets/images/zarar_digital_art.jpg
 
