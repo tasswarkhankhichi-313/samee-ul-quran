@@ -560,7 +560,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   'assets/images/hifz_listening_screen.png',
                   fit: BoxFit.contain,
                   alignment: Alignment.topCenter,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (context, error, stackTrace) => Container(
                     color: _surface,
                     alignment: Alignment.center,
                     padding: const EdgeInsets.all(20),
