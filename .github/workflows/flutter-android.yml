@@ -45,8 +45,18 @@ jobs:
       - name: Run tests
         run: flutter test
 
+      - name: Create private Quran Lab config
+        env:
+          QURANLAB_KEY: ${{ secrets.QURANLAB_KEY }}
+        run: |
+          if [ -z "$QURANLAB_KEY" ]; then
+            echo "Missing GitHub Actions secret: QURANLAB_KEY"
+            exit 1
+          fi
+          python3 -c 'import json, os; json.dump({"QURANLAB_KEY": os.environ["QURANLAB_KEY"]}, open("quranlab.json", "w"))'
+
       - name: Build debug APK
-        run: flutter build apk --debug
+        run: flutter build apk --debug --dart-define-from-file=quranlab.json
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
