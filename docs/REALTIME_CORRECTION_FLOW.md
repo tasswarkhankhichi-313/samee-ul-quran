@@ -12,7 +12,7 @@
 
 ## Important timing limitation
 
-Quran Lab's published calibrated engine is a whole-take computation. Its documentation says flags are calculated after the take ends; while the learner is reciting, the app may show only what the model heard. Therefore this release must not promise interruption at the exact instant of a mid-word mistake. The safe supported first pilot is correction immediately after the current ayah take finishes. A true mid-ayah interruption requires a separately designed and independently validated streaming method; it cannot reuse the whole-take thresholds on individual chunks.
+Quran Lab's SDK streams decoded output and per-chunk model heads while the learner recites, and `session.finish()` returns the complete take heads. The SDK itself does not judge mistakes. A streaming judge could in principle respond during recitation, but it must be implemented from the exact published calibration/reference algorithm and validated vectors; whole-take calibration must not be naively applied to individual chunks. The current SDK guide states that the model build served at the time of that guide may expose `model.reference == null`. Until the loaded model supplies the required reference and a verified judge is implemented, this app must not announce learner errors or play corrective Quran audio.
 
 ## Implemented orchestration
 
@@ -22,8 +22,8 @@ Quran Lab's published calibrated engine is a whole-take computation. Its documen
 
 ## Required integration work
 
-- Request the five documented heads on each take: `log_probs`, `inter1_log_probs`, `timing_log_probs`, `attr_qalqalah` and `gem`.
-- After `session.finish()`, run the published calibrated algorithm using `model.calibration`, `model.reference`, the correct context and the `strict` preset.
+- Request the required model heads on each take; inspect the exact heads and calibration expected by the loaded model version. `session.finish()` returns the complete take heads, and chunks expose streaming heads.
+- Implement the exact published judge against the loaded model's `model.calibration`, `model.reference`, context and preset only after the full current API specification and vectors are available. Do not assume `model.reference` is non-null.
 - Enable only checks whose calibration status is `validated`. Experimental or unverified checks require explicit opt-in and clear labels; `off` checks never show.
 - Fetch and pin the engine-vector file matching the loaded model calibration SHA-256. Match all published numeric tolerances and flags in tests.
 - Keep Quran text and phonetic reference sourced from the SDK/reference dataset with its stated Hafs 'an Asim scope; verify any displayed Arabic text source and licence.
