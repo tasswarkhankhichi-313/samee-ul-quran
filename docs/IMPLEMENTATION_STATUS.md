@@ -28,9 +28,10 @@ Last reviewed: 2026-12-11
 - GitHub Actions workflow for Flutter analysis, widget tests and Android debug APK build.
 - Android build workflow sets minSdk 26 and package ID `org.sameeulquran.sameeulquran`.
 - FastAPI remote audio upload route removed from active app; backend is not used for learner audio.
+- Development-only Arabic transcript comparison now distinguishes omission, addition, substitution and pure word-order differences, with unit tests. It accepts text only, requests teacher review for differences and explicitly does not assess audio, Tajweed or pronunciation; it is not connected to learner-facing correction.
 
 ## Not yet implemented or verified
-- The app-owned calibrated audio-to-reference judge is not implemented. Quran Lab's SDK exposes calibration metadata and phonetic reference records but does not itself align or compare them with learner audio. Reference-pack conformance vectors are not a substitute for judge validation.
+- The app-owned calibrated audio-to-reference judge is not implemented. The backend text comparator is only a development test utility and is not connected to microphone audio or learner feedback. Quran Lab's SDK exposes calibration metadata and phonetic reference records but does not itself align or compare them with learner audio. Reference-pack conformance vectors are not a substitute for judge validation.
 - Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The app detects missing calibration/reference and reports it rather than inventing data.
 - Licensed reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
 - Immediate mid-ayah correction remains disabled until the exact streaming judge, calibration/reference data and published vectors are implemented and independently validated.
