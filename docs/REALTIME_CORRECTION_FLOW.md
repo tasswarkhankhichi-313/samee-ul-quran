@@ -23,9 +23,9 @@ Quran Lab's SDK streams decoded output and per-chunk model heads while the learn
 ## Required integration work
 
 - Request the required model heads on each take; inspect the exact heads and calibration expected by the loaded model version. `session.finish()` returns the complete take heads, and chunks expose streaming heads.
-- Implement the exact published judge against the loaded model's `model.calibration`, `model.reference`, context and preset only after the full current API specification and vectors are available. Do not assume `model.reference` is non-null.
+- Implement the app-owned judge against the loaded model's `model.calibration`, `model.reference`, context and preset. The SDK publishes the calibration schema/accessors and reference records, but explicitly leaves alignment and comparison to the app; do not claim that a ready-made feedback algorithm is included. Keep learner-facing scoring disabled until the judge is independently specified, implemented and validated with qualified Qaris.
 - Enable only checks whose calibration status is `validated`. Experimental or unverified checks require explicit opt-in and clear labels; `off` checks never show.
-- Fetch and pin the engine-vector file matching the loaded model calibration SHA-256. Match all published numeric tolerances and flags in tests.
+- The SDK repository publishes reference-record conformance vectors (41 ayah vectors in its fixture index) and reference-pack integrity metadata. These validate reference serialization/data, not a complete audio-to-error judge. Add applicable reference-vector conformance tests separately from judge validation.
 - Keep Quran text and phonetic reference sourced from the SDK/reference dataset with its stated Hafs 'an Asim scope; verify any displayed Arabic text source and licence.
 - Obtain properly licensed reciter audio and exact word/phrase/ayah timing alignment before playing corrections. Never synthesize Quran recitation.
 - Stop microphone capture before playback and resume only after playback finishes; test echo and audio-route changes on physical Android phones.
