@@ -49,6 +49,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _loading = false;
   bool _downloading = false;
   bool _listening = false;
+  bool _finishRequested = false;
   String _heard = '';
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
@@ -126,7 +127,18 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
     try {
       final model = await _getModel();
-      final options = const TajweedSessionOptions(endOnSilenceMs: 1500);
+      // The calibrated feedback engine needs whole-take heads. These are
+      // collected for the completed ayah only; chunk heads are not scored.
+      const options = TajweedSessionOptions(
+        endOnSilenceMs: 1500,
+        heads: [
+          'log_probs',
+          'inter1_log_probs',
+          'timing_log_probs',
+          'attr_qalqalah',
+          'gem',
+        ],
+      );
       final session = useSample
           ? await model.listenFrom(model.sampleClips.first, options: options)
           : await model.listen(options: options);
@@ -136,6 +148,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         return;
       }
       _activeSession = session;
+      _finishRequested = false;
       setState(() {
         _loading = false;
         _listening = true;
@@ -149,10 +162,15 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         setState(() => _heard = chunk.decoded.text);
       }
 
+      // Finish returns whole-take heads for a future calibrated assessment.
+      // Never score the per-chunk heads or decoded text as a correction.
+      if (!_finishRequested) {
+        await session.finish();
+      }
       if (!mounted) return;
       setState(() {
         _listening = false;
-        _status = 'تلاوت موصول ہوئی۔ فی الحال صرف سنی گئی آواز دکھائی جا رہی ہے؛ غلطی کا فیصلہ فعال نہیں۔';
+        _status = 'آیت کا مکمل آڈیو ٹیک موصول ہوا۔ فی الحال شناخت محفوظ ہے؛ مستند جانچ انضمام کے بعد دستیاب ہوگی۔';
       });
     } catch (e) {
       if (!mounted) return;
@@ -178,6 +196,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     if (session == null) return;
     setState(() => _status = 'تلاوت ختم کی جا رہی ہے…');
     try {
+      _finishRequested = true;
       await session.finish();
     } catch (e) {
       if (!mounted) return;
