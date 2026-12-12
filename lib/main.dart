@@ -75,6 +75,27 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     return _client!;
   }
 
+  void _validateReferenceAyah(
+    int surah,
+    int ayah,
+    List<TajweedReferenceWord> words,
+  ) {
+    if (words.isEmpty) {
+      throw StateError('Reference is empty for $surah:$ayah.');
+    }
+    for (var i = 0; i < words.length; i++) {
+      final word = words[i];
+      if (word.index != i ||
+          word.units.isEmpty ||
+          word.flags.length != word.units.length ||
+          word.forms.isEmpty ||
+          word.madd.any((entry) =>
+              entry.unit < 0 || entry.unit >= word.units.length)) {
+        throw StateError('Reference record failed validation at $surah:$ayah word ${i + 1}.');
+      }
+    }
+  }
+
   Future<TajweedModel> _getModel() async {
     if (_model != null) return _model!;
     final client = await _getClient();
@@ -113,6 +134,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         // but does not score learner audio or declare recitation errors.
         for (var ayah = 1; ayah <= 7; ayah++) {
           final words = await reference.words(1, ayah);
+          _validateReferenceAyah(1, ayah, words);
           await reference.crossAyah(1, ayah);
           juzAyahs++;
           juzWords += words.length;
@@ -120,6 +142,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         }
         for (var ayah = 1; ayah <= 141; ayah++) {
           final words = await reference.words(2, ayah);
+          _validateReferenceAyah(2, ayah, words);
           await reference.crossAyah(2, ayah);
           juzAyahs++;
           juzWords += words.length;
@@ -181,6 +204,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
     try {
       final model = await _getModel();
+      if (useSample && model.sampleClips.isEmpty) {
+        throw StateError('اس ماڈل میں آزمائشی تلاوت کا نمونہ موجود نہیں۔ اپنی تلاوت کے لیے مائیکروفون استعمال کریں۔');
+      }
       // The calibrated feedback engine needs whole-take heads. These are
       // collected for the completed ayah only; chunk heads are not scored.
       const options = TajweedSessionOptions(
