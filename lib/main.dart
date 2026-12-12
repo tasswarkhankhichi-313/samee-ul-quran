@@ -285,6 +285,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   String _downloadProgress = '';
   String? _error;
   int _selectedAyahIndex = 0;
+  final Set<int> _practiceCompletedAyahs = <int>{};
 
   Future<TajweedClient> _getClient() async {
     if (_client != null) return _client!;
@@ -539,9 +540,12 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
               runSpacing: 6,
               children: List.generate(tokens.length, (index) {
                 final token = tokens[index];
-                return _SoundTokenChip(
-                  label: token.name,
-                  settled: index < settled,
+                return Tooltip(
+                  message: '${token.firstMs} ms  •  ${(token.confidence * 100).toStringAsFixed(1)}٪',
+                  child: _SoundTokenChip(
+                    label: token.name,
+                    settled: index < settled,
+                  ),
                 );
               }),
             ),
@@ -746,16 +750,33 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   ),
                   const SizedBox(height: 12),
                   Row(children: [
-                    const Text('سورۃ الفاتحہ', style: TextStyle(color: _teal)),
+                    const Text('مشق کی پیش رفت', style: TextStyle(color: _teal)),
                     const Spacer(),
-                    Text('آیت ${_selectedAyahIndex + 1} / 7',
+                    Text('${_practiceCompletedAyahs.length} / 7 آیات',
                       style: const TextStyle(color: _gold)),
                   ]),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    activeColor: _teal,
+                    checkColor: _background,
+                    title: const Text('اس آیت کی مشق مکمل',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    value: _practiceCompletedAyahs.contains(_selectedAyahIndex),
+                    onChanged: _listening ? null : (value) => setState(() {
+                      if (value == true) {
+                        _practiceCompletedAyahs.add(_selectedAyahIndex);
+                      } else {
+                        _practiceCompletedAyahs.remove(_selectedAyahIndex);
+                      }
+                    }),
+                  ),
                   const SizedBox(height: 7),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: LinearProgressIndicator(
-                      value: (_selectedAyahIndex + 1) / 7,
+                      value: _practiceCompletedAyahs.length / 7,
                       minHeight: 7,
                       backgroundColor: const Color(0xFF234747),
                       valueColor: const AlwaysStoppedAnimation<Color>(_teal),
