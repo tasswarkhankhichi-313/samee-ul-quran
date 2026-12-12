@@ -89,10 +89,13 @@ class _SplashPageState extends State<SplashPage> {
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.menu_book_rounded,
-                      color: _gold,
-                      size: 66,
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/images/samee_ul_quran_icon.png',
+                        width: 108,
+                        height: 108,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 28),
@@ -206,7 +209,15 @@ class DashboardPage extends StatelessWidget {
                       children: [
                         const Icon(Icons.nightlight_round, color: Color(0xFFFFD978), size: 25),
                         const SizedBox(height: 2),
-                        const Icon(Icons.menu_book_rounded, color: Color(0xFFFFE7A5), size: 58),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(
+                            'assets/images/samee_ul_quran_icon.png',
+                            width: 76,
+                            height: 76,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                         const SizedBox(height: 2),
                         const Text('سَمِیعُ الْقُرآن',
                           textAlign: TextAlign.center,
