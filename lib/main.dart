@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -270,7 +271,8 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _finishRequested = false;
   TajweedHeads? _completedHeads;
   bool _referenceReady = false;
-  List<String> _juzOneAyahs = const [];
+  final Map<int, Map<int, String>> _quranAyahs = <int, Map<int, String>>{};
+  List<Map<String, dynamic>> _surahs = const [];
   bool _quranTextLoading = true;
   String? _quranTextError;
   String _heard = '';
@@ -285,33 +287,77 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   @override
   void initState() {
     super.initState();
-    _loadJuzOneText();
+    _loadFullQuranText();
   }
 
-  Future<void> _loadJuzOneText() async {
+  Future<void> _loadFullQuranText() async {
     try {
-      final raw = await rootBundle.loadString('assets/quran/juz1_uthmani.txt');
-      final ayahs = raw.split('\n').map((line) => line.trim())
-          .where((line) => line.isNotEmpty && !line.startsWith('#')).toList(growable: false);
-      if (ayahs.length != 148) {
-        throw FormatException('Expected 148 Juz 1 ayahs, found ${ayahs.length}.');
+      final raw = await rootBundle.loadString('assets/quran/quran-uthmani-v1.1.txt');
+      final metadataRaw = await rootBundle.loadString('assets/quran/surah_metadata.json');
+      final metadata = jsonDecode(metadataRaw) as Map<String, dynamic>;
+      final surahs = (metadata['surahs'] as List).cast<Map<String, dynamic>>();
+      final parsed = <int, Map<int, String>>{};
+      var totalAyahs = 0;
+      for (final line in raw.split('\n')) {
+        if (line.isEmpty || line.startsWith('#')) continue;
+        final parts = line.split('|');
+        if (parts.length < 3) {
+          throw FormatException('Invalid Quran data row.');
+        }
+        final surah = int.parse(parts[0]);
+        final ayah = int.parse(parts[1]);
+        final text = parts.sublist(2).join('|');
+        if (surah < 1 || surah > 114 || ayah < 1 || text.isEmpty) {
+          throw FormatException('Invalid Quran reference $surah:$ayah.');
+        }
+        final chapter = parsed.putIfAbsent(surah, () => <int, String>{});
+        if (chapter.containsKey(ayah)) {
+          throw FormatException('Duplicate Quran reference $surah:$ayah.');
+        }
+        chapter[ayah] = text;
+        totalAyahs++;
+      }
+      if (surahs.length != 114 || totalAyahs != 6236 || parsed.length != 114) {
+        throw FormatException(
+          'Quran coverage mismatch: ${surahs.length} surahs, $totalAyahs ayahs.',
+        );
+      }
+      for (final surah in surahs) {
+        final number = surah['number'] as int;
+        final count = surah['ayahCount'] as int;
+        if (parsed[number]?.length != count) {
+          throw FormatException('Ayah count mismatch in surah $number.');
+        }
       }
       if (!mounted) return;
-      setState(() { _juzOneAyahs = ayahs; _quranTextLoading = false; _quranTextError = null; });
+      setState(() {
+        _quranAyahs
+          ..clear()
+          ..addAll(parsed);
+        _surahs = surahs;
+        _quranTextLoading = false;
+        _quranTextError = null;
+      });
     } catch (error) {
       if (!mounted) return;
-      setState(() { _quranTextLoading = false; _quranTextError = error.toString(); });
+      setState(() {
+        _quranTextLoading = false;
+        _quranTextError = error.toString();
+      });
     }
   }
 
-  String? get _selectedAyahText {
-    if (_juzOneAyahs.length != 148) return null;
-    final index = _selectedSurah == 1 ? _selectedAyah - 1 : 7 + _selectedAyah - 1;
-    if (index < 0 || index >= _juzOneAyahs.length) return null;
-    return _juzOneAyahs[index];
+  String? get _selectedAyahText => _quranAyahs[_selectedSurah]?[_selectedAyah];
+
+  int get _selectedSurahAyahCount {
+    if (_selectedSurah < 1 || _selectedSurah > _surahs.length) return 0;
+    return _surahs[_selectedSurah - 1]['ayahCount'] as int;
   }
 
-  int get _selectedSurahAyahCount => _selectedSurah == 1 ? 7 : 141;
+  String get _selectedSurahName {
+    if (_selectedSurah < 1 || _selectedSurah > _surahs.length) return '';
+    return _surahs[_selectedSurah - 1]['nameArabic'] as String;
+  }
 
   Future<TajweedClient> _getClient() async {
     if (_client != null) return _client!;
@@ -367,26 +413,13 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     // Fetch it only when the model exposes it; never fabricate a Quran reference.
     final reference = model.reference;
     var referenceReady = false;
-    var juzAyahs = 0;
     if (reference != null) {
       try {
         await reference.fetch();
-        // Juz 1: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141.
-        // Load every phonetic reference record; this verifies pack coverage,
-        // but does not score learner audio or declare recitation errors.
-        for (var ayah = 1; ayah <= 7; ayah++) {
-          final words = await reference.words(1, ayah);
-          _validateReferenceAyah(1, ayah, words);
-          await reference.crossAyah(1, ayah);
-          juzAyahs++;
-        }
-        for (var ayah = 1; ayah <= 141; ayah++) {
-          final words = await reference.words(2, ayah);
-          _validateReferenceAyah(2, ayah, words);
-          await reference.crossAyah(2, ayah);
-          juzAyahs++;
-        }
-        referenceReady = juzAyahs == 148;
+        // Reference pack availability is not equivalent to full-corpus coverage.
+        // Keep correction/coverage status disabled until each requested ayah is
+        // independently validated against the pack and the scoring engine.
+        referenceReady = false;
       } catch (_) {
         referenceReady = false;
       }
@@ -636,10 +669,14 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   Row(children: [
                     Expanded(child: _selectorDropdown<int>(
                       value: _selectedSurah,
-                      items: const [
-                        DropdownMenuItem(value: 1, child: Text('الفاتحہ')),
-                        DropdownMenuItem(value: 2, child: Text('البقرہ')),
-                      ],
+                      items: _surahs.map((surah) {
+                        final number = surah['number'] as int;
+                        final name = surah['nameArabic'] as String;
+                        return DropdownMenuItem(
+                          value: number,
+                          child: Text('$name  ($number)'),
+                        );
+                      }).toList(growable: false),
                       onChanged: _listening || busy ? null : (value) {
                         if (value == null) return;
                         setState(() {
@@ -676,7 +713,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       border: Border.all(color: _gold.withValues(alpha: .55)),
                     ),
                     child: Column(children: [
-                      Text(_selectedSurah == 1 ? 'سورۃ الفاتحہ' : 'سورۃ البقرہ',
+                      Text('سورۃ $_selectedSurahName',
                         style: const TextStyle(color: _gold, fontSize: 14)),
                       const SizedBox(height: 12),
                       if (_quranTextLoading)
@@ -696,7 +733,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                             style: const TextStyle(color: Colors.orangeAccent, fontSize: 13)),
                         ),
                       const Text(
-                        'قرآنی متن: Tanzil Project — Uthmani 1.1 | CC BY 3.0',
+                        'قرآنی متن: Tanzil Project — Uthmani 1.1 | CC BY 3.0 | tanzil.net',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: _teal, fontSize: 10),
                       ),
