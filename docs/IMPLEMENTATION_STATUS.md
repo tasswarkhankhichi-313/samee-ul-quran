@@ -20,7 +20,8 @@ Last reviewed: 2026-12-11
 - SDK-provided sample-clip test without microphone.
 - Live microphone listening with a visible active indicator and stop control.
 - Display of the model's decoded output only.
-- Native Al-Fatihah study view with seven individually selectable ayahs; selected ayah is reported to Quran Lab with `session.reportRecited` for its documented usage statistics (not as an assessment).
+- Native Juz 1 study view with Al-Fatihah (7 ayahs) and Al-Baqarah (141 ayahs) selectors; selected ayah is reported to Quran Lab with `session.reportRecited` for its documented usage statistics (not as an assessment).
+- Verbatim Tanzil Project Uthmani 1.1 Juz 1 text asset (148 ayahs), with original copyright/license notice retained, source attribution displayed in the recitation view, and an automated coverage/license test. The selected surah/ayah now displays its corresponding text from this asset.
 - Live phonetic token trace from `chunk.decoded.tokens`, with settled versus tentative token styling and per-token time/confidence available on tap/hover; this is sound-unit tracing, not Arabic word alignment.
 - Learner-controlled practice completion tracking for the seven Al-Fatihah ayahs; it records practice completion only and does not claim memorization correctness.
 - Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result.
@@ -37,6 +38,7 @@ Last reviewed: 2026-12-11
 - The app-owned calibrated audio-to-reference judge is not implemented. The backend text comparator is only a development test utility and is not connected to microphone audio or learner feedback. Quran Lab's SDK exposes calibration metadata and phonetic reference records but does not itself align or compare them with learner audio. Reference-pack conformance vectors are not a substitute for judge validation.
 - Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The app detects missing calibration/reference and reports it rather than inventing data.
 - Licensed reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
+- The current token trace is phonetic output only; it is not yet aligned to the displayed Arabic words, so word-by-word highlighting remains disabled.
 - Immediate mid-ayah correction remains disabled until the exact streaming judge, calibration/reference data and published vectors are implemented and independently validated.
 - GitHub Actions build is running for the latest commit; success is not yet confirmed.
 - The portal's generated apps key has not been verified against Android package ID `org.sameeulquran.sameeulquran`.
