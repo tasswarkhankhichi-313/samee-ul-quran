@@ -3,8 +3,10 @@
 ## Purpose
 A free, charitable Quran memorisation listening assistant (Sadaqah Jariyah). The app is not a general Quran audio player.
 
-## First release
-- Android app, with the first para (Juz 1) as the initial supervised test content.
+## Product Quran coverage
+- Final product scope: the complete Quran, all 114 surahs, 6,236 ayahs and 30 juz.
+- A supervised madrasa pilot may be staged with a smaller verified subset for safety and evaluation, but this is a testing strategy only and does not reduce the final product scope.
+- The current Flutter screen still loads only the 148 Juz 1 ayahs; full-corpus UI/data integration is not yet complete.
 - Learner recites from memory using the microphone.
 - Quran Lab TajweedFormer SDK performs recognition on the learner's device and returns what it heard.
 - The first working milestone displays recognised output only. It does not yet declare mistakes.
@@ -22,5 +24,11 @@ A free, charitable Quran memorisation listening assistant (Sadaqah Jariyah). The
 - Quran Lab's optional recording-sharing consent sheet must remain visible and controlled by each learner. Disclose it and Quran Lab's always-on anonymous usage/error analytics.
 - Obtain appropriate school and guardian consent for supervised testing with children.
 
-## Out of scope for the first MVP
-Teacher dashboards, social features, leaderboards, multiple reciters, downloads, bookmarks, advanced analytics, and unrelated Quran-app features.
+## Later phases
+Teacher dashboards, social features, leaderboards, multiple-reciter selection, downloads, bookmarks, advanced analytics, and unrelated Quran-app features remain later-phase items. A default non-Mishary reciter must be rights-cleared before audio is enabled.
+
+
+## Source ingestion
+- Official Tanzil download automation: `tools/download_tanzil_sources.py`.
+- Raw source staging and checksums: `data/raw/tanzil/README.md`.
+- The import script has been committed but has not yet been executed against Tanzil from a developer environment; no full Quran corpus is committed or bundled yet.
