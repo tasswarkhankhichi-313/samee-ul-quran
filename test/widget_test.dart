@@ -28,7 +28,7 @@ void main() {
     final surahs = (metadata['surahs'] as List).cast<Map<String, dynamic>>();
     final counts = <int, int>{};
     final seen = <String>{};
-    for (final line in raw.split('\\n')) {
+    for (final line in raw.split('\n')) {
       if (line.isEmpty || line.startsWith('#')) continue;
       final parts = line.split('|');
       expect(parts.length, greaterThanOrEqualTo(3));
