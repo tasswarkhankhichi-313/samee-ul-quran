@@ -20,7 +20,7 @@ Last reviewed: 2026-12-13
 - SDK-provided sample-clip test without microphone.
 - Live microphone listening with a visible active indicator and stop control.
 - Display of the model's decoded output only.
-- Native Juz 1 study view with Al-Fatihah (7 ayahs) and Al-Baqarah (141 ayahs) selectors; selected ayah is reported to Quran Lab with `session.reportRecited` for its documented usage statistics (not as an assessment).
+- Full Quran study/listening view with all 114 surahs selectable; selected surah exposes its exact ayah count and all ayah numbers. Selected ayah is reported to Quran Lab with `session.reportRecited` for documented usage statistics (not as an assessment).
 - Verbatim Tanzil Project Uthmani 1.1 Juz 1 text asset (148 ayahs), with original copyright/license notice retained, source attribution displayed in the recitation view, and an automated coverage/license test. The selected surah/ayah now displays its corresponding text from this asset.
 - Added a reproducible official Tanzil source downloader (`tools/download_tanzil_sources.py`) that stages the complete Uthmani XML and structural metadata without editing the downloaded text, checks 114 surahs / 6,236 ayahs / 114 metadata records, and records SHA-256 hashes.
 - Live phonetic token trace from `chunk.decoded.tokens`, with settled versus tentative token styling and per-token time/confidence available on tap/hover; this is sound-unit tracing, not Arabic word alignment.
@@ -38,11 +38,11 @@ Last reviewed: 2026-12-13
 ## Not yet implemented or verified
 - The app-owned calibrated audio-to-reference judge is not implemented. The backend text comparator is only a development test utility and is not connected to microphone audio or learner feedback. Quran Lab's SDK exposes calibration metadata and phonetic reference records but does not itself align or compare them with learner audio. Reference-pack conformance vectors are not a substitute for judge validation.
 - Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The app detects missing calibration/reference and reports it rather than inventing data.
-- Full Quran text import is not yet completed: the new Tanzil download script is committed but has not been run in a developer environment; the app still loads only the 148-ayah Juz 1 asset.
+- The app now loads the full Quran text corpus and exposes all 114 surahs and their ayahs. Word-level timing/alignment is not included.
 - Licensed non-Mishary reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
 - The current token trace is phonetic output only; it is not yet aligned to the displayed Arabic words, so word-by-word highlighting remains disabled.
 - Immediate mid-ayah correction remains disabled until the exact streaming judge, calibration/reference data and published vectors are implemented and independently validated.
-- GitHub Actions build is running for the latest commit; success is not yet confirmed.
+- GitHub Actions validation is pending for the latest full-corpus implementation commits.
 - The portal's generated apps key has not been verified against Android package ID `org.sameeulquran.sameeulquran`.
 - The key has not been installed on a developer machine as local `quranlab.json`.
 - No model download, sample clip, microphone session or diagnose report has yet been verified on a physical Android device.
@@ -96,3 +96,11 @@ For Android release, use the same key file at build time and never put the key i
 - Official Tanzil source download automation committed on `feature/full-quran-content-architecture`.
 - Before use, run the script locally, inspect `data/raw/tanzil/SOURCE_MANIFEST.json`, verify source files and retain the Tanzil notice.
 - Do not claim full Quran is available in the app until the downloaded corpus is validated and the Flutter data loader/UI are migrated and tested.
+
+
+## Full Quran integration update
+- Bundled corpus source: Tanzil Project Uthmani 1.1, mirrored verbatim in `dotquran/corpus` processed export; the Quran text itself is retained verbatim, with ayah numbering records 1..6,236. The mirror also includes separate basmala-only records numbered 0; these are not counted as numbered ayahs and are not inserted into the numbered ayah reader.
+- Corpus was structurally checked before commit: 114 surahs, 6,236 numbered ayahs, no duplicate surah:ayah keys, and per-surah counts match metadata.
+- App startup repeats structural coverage validation before enabling the Quran reader.
+- The earlier Juz 1-only asset remains in the repository for the original audit test; the active listening reader now uses the complete corpus asset.
+- Important: this completes Quran text coverage and surah/ayah navigation only. It does not complete licensed reciter audio, word timing, phonetic alignment, or validated Tajweed/audio correction.
