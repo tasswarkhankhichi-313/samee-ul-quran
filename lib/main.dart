@@ -293,11 +293,11 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       final raw = await rootBundle.loadString('assets/quran/juz1_uthmani.txt');
       final ayahs = raw.split('\n').map((line) => line.trim())
           .where((line) => line.isNotEmpty && !line.startsWith('#')).toList(growable: false);
-      if (ayahs.length != 148) {
-        throw FormatException('Expected 148 Juz 1 ayahs, found ${ayahs.length}.');
+      if (ayahs.length < 7) {
+        throw FormatException('Expected at least 7 Al-Fatihah ayahs, found ${ayahs.length}.');
       }
       if (!mounted) return;
-      setState(() { _juzOneAyahs = ayahs; _quranTextLoading = false; _quranTextError = null; });
+      setState(() { _juzOneAyahs = ayahs.take(7).toList(growable: false); _quranTextLoading = false; _quranTextError = null; });
     } catch (error) {
       if (!mounted) return;
       setState(() { _quranTextLoading = false; _quranTextError = error.toString(); });
@@ -305,13 +305,13 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   }
 
   String? get _selectedAyahText {
-    if (_juzOneAyahs.length != 148) return null;
-    final index = _selectedSurah == 1 ? _selectedAyah - 1 : 7 + _selectedAyah - 1;
-    if (index < 0 || index >= _juzOneAyahs.length) return null;
+    if (_juzOneAyahs.length != 7) return null;
+    final index = _selectedAyah - 1;
+    if (index < 0 || index >= 7) return null;
     return _juzOneAyahs[index];
   }
 
-  int get _selectedSurahAyahCount => _selectedSurah == 1 ? 7 : 141;
+  int get _selectedSurahAyahCount => 7;
 
   Future<TajweedClient> _getClient() async {
     if (_client != null) return _client!;
@@ -371,22 +371,15 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     if (reference != null) {
       try {
         await reference.fetch();
-        // Juz 1: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141.
-        // Load every phonetic reference record; this verifies pack coverage,
-        // but does not score learner audio or declare recitation errors.
+        // Initial supervised test scope: Al-Fatihah only (7 ayahs).
+        // Validate only these seven reference records; no Al-Baqarah scope.
         for (var ayah = 1; ayah <= 7; ayah++) {
           final words = await reference.words(1, ayah);
           _validateReferenceAyah(1, ayah, words);
           await reference.crossAyah(1, ayah);
           juzAyahs++;
         }
-        for (var ayah = 1; ayah <= 141; ayah++) {
-          final words = await reference.words(2, ayah);
-          _validateReferenceAyah(2, ayah, words);
-          await reference.crossAyah(2, ayah);
-          juzAyahs++;
-        }
-        referenceReady = juzAyahs == 148;
+        referenceReady = juzAyahs == 7;
       } catch (_) {
         referenceReady = false;
       }
@@ -597,7 +590,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       _diagnosticRow('Build', model.build.substring(0, 12)),
       _diagnosticRow('Default context', context),
       _diagnosticRow('دستیاب contexts', model.contexts.join('، ')),
-      _diagnosticRow('قرآنی حوالہ', _referenceReady ? '148 آیات کا ریکارڈ دستیاب' : 'مکمل دستیاب نہیں'),
+      _diagnosticRow('قرآنی حوالہ', _referenceReady ? 'سورۃ الفاتحہ کی 7 آیات دستیاب' : 'مکمل دستیاب نہیں'),
       _diagnosticRow('Calibration', calibration == null ? 'دستیاب نہیں' : calibration.format),
     ];
 
@@ -721,18 +714,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     Expanded(child: _selectorDropdown<int>(
                       value: _selectedSurah,
                       items: const [
-                        DropdownMenuItem(value: 1, child: Text('الفاتحہ')),
-                        DropdownMenuItem(value: 2, child: Text('البقرہ')),
+                        DropdownMenuItem(value: 1, child: Text('سورۃ الفاتحہ')),
                       ],
-                      onChanged: _listening || busy ? null : (value) {
-                        if (value == null) return;
-                        setState(() {
-                          _selectedSurah = value;
-                          _selectedAyah = 1;
-                          _heard = '';
-                          _liveDecoded = null;
-                        });
-                      },
+                      onChanged: null,
                     )),
                     const SizedBox(width: 7),
                     Expanded(child: _selectorDropdown<int>(
@@ -760,7 +744,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       border: Border.all(color: _gold.withValues(alpha: .55)),
                     ),
                     child: Column(children: [
-                      Text(_selectedSurah == 1 ? 'سورۃ الفاتحہ' : 'سورۃ البقرہ',
+                      const Text('سورۃ الفاتحہ',
                         style: const TextStyle(color: _gold, fontSize: 14)),
                       const SizedBox(height: 12),
                       if (_quranTextLoading)
@@ -902,7 +886,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   Row(children: [
                     const Text('مشق کی پیش رفت', style: TextStyle(color: _teal)),
                     const Spacer(),
-                    Text('${_practiceCompletedAyahs.length} / 148 آیات',
+                    Text('${_practiceCompletedAyahs.length} / 7 آیات',
                       style: const TextStyle(color: _gold)),
                   ]),
                   CheckboxListTile(
@@ -926,7 +910,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: LinearProgressIndicator(
-                      value: _practiceCompletedAyahs.length / 148,
+                      value: _practiceCompletedAyahs.length / 7,
                       minHeight: 7,
                       backgroundColor: const Color(0xFF234747),
                       valueColor: const AlwaysStoppedAnimation<Color>(_teal),
