@@ -609,316 +609,311 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   @override
   Widget build(BuildContext context) {
     final busy = _loading || _downloading;
+    final ayahCount = _selectedSurahAyahCount;
+    final done = _practiceCompletedAyahs.length;
+    final progress = ayahCount == 0 ? 0.0 : _selectedAyah / ayahCount;
     return Scaffold(
+      backgroundColor: const Color(0xFF032C2B),
       appBar: AppBar(
-        title: const Text('سمیع القرآن'),
+        backgroundColor: const Color(0xFF032C2B),
+        elevation: 0,
         centerTitle: true,
-        backgroundColor: _background,
+        title: const Text('سمیع القرآن', style: TextStyle(
+          color: _gold, fontWeight: FontWeight.bold, fontSize: 21)),
+        leading: IconButton(
+          tooltip: 'واپس',
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _gold),
+        ),
         actions: [
           IconButton(
-            tooltip: 'تشخیصی معلومات',
-            onPressed: null,
-            icon: const Icon(Icons.shield_outlined),
+            tooltip: 'ہوم',
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.home_rounded, color: _gold),
           ),
         ],
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
           children: [
             Container(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF0D4542), Color(0xFF062B2C)],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: _gold.withValues(alpha: .75)),
+                  colors: [Color(0xFF07524B), Color(0xFF032C2B), Color(0xFF061F25)],
+                  begin: Alignment.topCenter, end: Alignment.bottomCenter),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: _gold, width: 1.5),
+                boxShadow: [BoxShadow(color: _teal.withValues(alpha: .18), blurRadius: 18)],
               ),
-              child: Column(
-                children: [
-                  const Icon(Icons.menu_book_rounded, color: _gold, size: 34),
-                  const SizedBox(height: 5),
-                  const Text('حفظ سنائیں',
-                    style: TextStyle(color: _gold, fontSize: 22,
-                      fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 14),
-                  Row(children: [
-                    Expanded(child: _selectorDropdown<int>(
-                      value: _selectedSurah,
-                      items: _surahs.map((surah) {
-                        final number = surah['number'] as int;
-                        final name = surah['nameArabic'] as String;
-                        return DropdownMenuItem(
-                          value: number,
-                          child: Text('$name  ($number)'),
-                        );
-                      }).toList(growable: false),
-                      onChanged: _listening || busy ? null : (value) {
-                        if (value == null) return;
-                        setState(() {
-                          _selectedSurah = value;
-                          _selectedAyah = 1;
-                          _heard = '';
-                          _liveDecoded = null;
-                        });
-                      },
-                    )),
-                    const SizedBox(width: 7),
-                    Expanded(child: _selectorDropdown<int>(
-                      value: _selectedAyah,
-                      items: List.generate(_selectedSurahAyahCount, (i) =>
-                        DropdownMenuItem(value: i + 1,
-                          child: Text('آیت ${i + 1}'))),
-                      onChanged: _listening || busy ? null : (value) {
-                        if (value == null) return;
-                        setState(() {
-                          _selectedAyah = value;
-                          _heard = '';
-                          _liveDecoded = null;
-                        });
-                      },
-                    )),
-                  ]),
-                  const SizedBox(height: 14),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF082B2D),
-                      borderRadius: BorderRadius.circular(17),
-                      border: Border.all(color: _gold.withValues(alpha: .55)),
-                    ),
-                    child: Column(children: [
+              child: Column(children: [
+                const Icon(Icons.menu_book_rounded, color: _gold, size: 42),
+                const SizedBox(height: 3),
+                const Text('سمیع القرآن', textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white, fontSize: 27,
+                    fontWeight: FontWeight.bold, height: 1.3)),
+                const Text('SAMEE-UL-QURAN', style: TextStyle(
+                  color: _gold, fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 5),
+                const Text('قرآن سنیں، سیکھیں اور حفظ میں معاونت پائیں',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFE8F6E9), fontSize: 13)),
+                const SizedBox(height: 16),
+                Row(children: [
+                  Expanded(child: _selectorDropdown<int>(
+                    value: _selectedSurah,
+                    items: _surahs.map((surah) {
+                      final number = surah['number'] as int;
+                      final name = surah['nameArabic'] as String;
+                      return DropdownMenuItem(value: number, child: Text(name,
+                        overflow: TextOverflow.ellipsis));
+                    }).toList(growable: false),
+                    onChanged: _listening || busy ? null : (value) {
+                      if (value == null) return;
+                      setState(() {
+                        _selectedSurah = value; _selectedAyah = 1;
+                        _heard = ''; _liveDecoded = null;
+                      });
+                    },
+                  )),
+                  const SizedBox(width: 8),
+                  Expanded(child: _selectorDropdown<int>(
+                    value: _selectedAyah,
+                    items: List.generate(ayahCount, (i) =>
+                      DropdownMenuItem(value: i + 1, child: Text('آیت ${i + 1}'))),
+                    onChanged: _listening || busy ? null : (value) {
+                      if (value == null) return;
+                      setState(() { _selectedAyah = value; _heard = ''; _liveDecoded = null; });
+                    },
+                  )),
+                ]),
+                const SizedBox(height: 14),
+                _ornatePanel(
+                  child: Column(children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      const Icon(Icons.auto_awesome, color: _gold, size: 17),
+                      const SizedBox(width: 8),
                       Text('سورۃ $_selectedSurahName',
-                        style: const TextStyle(color: _gold, fontSize: 14)),
-                      const SizedBox(height: 12),
-                      if (_quranTextLoading)
-                        const Padding(padding: EdgeInsets.all(18), child: CircularProgressIndicator(color: _teal))
-                      else if (_selectedAyahText != null)
-                        SelectableText(
-                          _selectedAyahText!,
-                          textAlign: TextAlign.center,
-                          textDirection: TextDirection.rtl,
-                          style: const TextStyle(color: Colors.white, fontSize: 27, height: 2.0, fontWeight: FontWeight.w600),
-                        )
-                      else
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text('قرآنی متن لوڈ نہیں ہو سکا: ${_quranTextError ?? 'متن دستیاب نہیں'}',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.orangeAccent, fontSize: 13)),
-                        ),
-                      const Text(
-                        'قرآنی متن: Tanzil Project — Uthmani 1.1 | CC BY 3.0 | tanzil.net',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: _teal, fontSize: 10),
-                      ),
-                      const SizedBox(height: 12),
-                      if (_selectedSurah == 1) Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 7,
-                        runSpacing: 7,
-                        children: List.generate(7, (index) => InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: _listening || busy ? null : () => setState(() {
-                            _selectedAyah = index + 1;
-                            _heard = '';
-                            _liveDecoded = null;
-                          }),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            width: 36, height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: index + 1 == _selectedAyah
-                                  ? _teal : Colors.transparent,
-                              border: Border.all(color: index + 1 == _selectedAyah
-                                  ? _gold : _teal.withValues(alpha: .55)),
-                            ),
-                            child: Text('${index + 1}',
-                              style: TextStyle(
-                                color: index + 1 == _selectedAyah
-                                    ? _background : Colors.white,
-                                fontWeight: FontWeight.bold)),
-                          ),
-                        )),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'آیت $_selectedAyah از $_selectedSurahAyahCount',
-                        style: const TextStyle(color: _teal, fontSize: 12),
-                      ),
+                        style: const TextStyle(color: _gold, fontSize: 19,
+                          fontWeight: FontWeight.bold)),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.auto_awesome, color: _gold, size: 17),
                     ]),
-                  ),
-                  const SizedBox(height: 14),
-                  _LiveSoundWave(active: _listening),
-                  const SizedBox(height: 9),
-                  _buildLiveTokenTrace(),
-                  const SizedBox(height: 8),
-                  Text(
-                    _listening ? '● آپ کی تلاوت سنی جا رہی ہے' :
-                    (_heard.isNotEmpty ? 'تلاوت موصول ہو گئی' : 'مائیکروفون سے تلاوت شروع کریں'),
-                    style: const TextStyle(color: _teal, fontSize: 13),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    Expanded(child: _miniAction('دوبارہ', Icons.replay,
-                      () => _runTake(useSample: false))),
-                    const SizedBox(width: 7),
-                    Expanded(child: _miniAction('نمونہ', Icons.play_arrow,
-                      () => _runTake(useSample: true))),
-                    const SizedBox(width: 7),
-                    Expanded(child: _miniAction(_listening ? 'روکیں' : 'سنائیں',
-                      _listening ? Icons.stop : Icons.mic,
-                      _listening ? _stopTake : () => _runTake(useSample: false))),
-                  ]),
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF082B2D),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _teal.withValues(alpha: .45)),
-                    ),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
+                    const SizedBox(height: 8),
+                    Align(alignment: Alignment.centerLeft,
+                      child: Text('آیت $_selectedAyah / $ayahCount',
+                        style: const TextStyle(color: _gold, fontSize: 12))),
+                    const SizedBox(height: 12),
+                    if (_quranTextLoading)
+                      const Padding(padding: EdgeInsets.all(22),
+                        child: CircularProgressIndicator(color: _teal))
+                    else if (_selectedAyahText != null)
+                      SelectableText(_selectedAyahText!,
+                        textAlign: TextAlign.center, textDirection: TextDirection.rtl,
+                        style: const TextStyle(color: Colors.white, fontSize: 31,
+                          height: 2.0, fontWeight: FontWeight.w600))
+                    else
+                      Text('قرآنی متن دستیاب نہیں: ${_quranTextError ?? ''}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.orangeAccent)),
+                    const SizedBox(height: 10),
+                    Wrap(alignment: WrapAlignment.center, spacing: 7, runSpacing: 7,
                       children: [
-                        const Text('تلاوت کی شناخت',
-                          textAlign: TextAlign.right,
-                          style: TextStyle(color: _gold,
-                            fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 6),
-                        Text(
-                          _heard.isEmpty
-                            ? 'تلاوت مکمل ہونے پر شناختی نتیجہ یہاں محفوظ ہوگا۔'
-                            : 'تلاوت موصول ہوئی۔ تفصیلی صوتی شناخت نیچے دیکھی جا سکتی ہے۔',
-                          textAlign: TextAlign.right,
-                          style: const TextStyle(color: Colors.white,
-                            fontSize: 15, height: 1.8),
-                        ),
-                        if (_heard.isNotEmpty)
-                          Theme(
-                            data: Theme.of(context).copyWith(
-                              dividerColor: Colors.transparent,
-                            ),
-                            child: ExpansionTile(
-                              tilePadding: EdgeInsets.zero,
-                              iconColor: _teal,
-                              collapsedIconColor: _teal,
-                              title: const Text('ماڈل کی خام صوتی شناخت دیکھیں',
-                                textAlign: TextAlign.right,
-                                style: TextStyle(color: _teal, fontSize: 13)),
-                              children: [
-                                SelectableText(_heard,
-                                  textAlign: TextAlign.right,
-                                  style: const TextStyle(color: Colors.white70,
-                                    fontSize: 15, height: 1.8)),
-                              ],
+                        for (final n in _ayahQuickNumbers(ayahCount))
+                          InkWell(
+                            borderRadius: BorderRadius.circular(24),
+                            onTap: _listening || busy ? null : () => setState(() {
+                              _selectedAyah = n; _heard = ''; _liveDecoded = null;
+                            }),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              width: 30, height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: n == _selectedAyah ? _teal : Colors.transparent,
+                                border: Border.all(color: n == _selectedAyah ? _gold : _teal),
+                              ),
+                              child: Text('$n', style: TextStyle(
+                                color: n == _selectedAyah ? _background : Colors.white,
+                                fontSize: 11, fontWeight: FontWeight.bold)),
                             ),
                           ),
-                        const SizedBox(height: 7),
-                        const Text(
-                          'یہ صوتی شناخت ہے، قرآنی لفظ کی تصدیق یا تجوید کا فیصلہ نہیں۔ لفظ بہ لفظ ٹریسنگ صرف مستند alignment اور جانچی ہوئی calibration کے بعد فعال ہوگی۔',
-                          textAlign: TextAlign.right,
-                          style: TextStyle(color: Colors.white60,
-                            fontSize: 11, height: 1.5),
-                        ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(children: [
-                    const Text('مشق کی پیش رفت', style: TextStyle(color: _teal)),
-                    const Spacer(),
-                    Text('${_practiceCompletedAyahs.length} / 148 آیات',
-                      style: const TextStyle(color: _gold)),
+                    const SizedBox(height: 9),
+                    const Text('قرآنی متن: Tanzil Project — Uthmani 1.1 | CC BY 3.0 | tanzil.net',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: _teal, fontSize: 9)),
                   ]),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                    activeColor: _teal,
-                    checkColor: _background,
-                    title: const Text('اس آیت کی مشق مکمل',
-                      textAlign: TextAlign.right,
-                      style: TextStyle(color: Colors.white70, fontSize: 13)),
-                    value: _practiceCompletedAyahs.contains(_selectedPracticeKey),
-                    onChanged: _listening ? null : (value) => setState(() {
-                      if (value == true) {
-                        _practiceCompletedAyahs.add(_selectedPracticeKey);
-                      } else {
-                        _practiceCompletedAyahs.remove(_selectedPracticeKey);
-                      }
-                    }),
-                  ),
-                  const SizedBox(height: 7),
-                  ClipRRect(
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF062B2D),
                     borderRadius: BorderRadius.circular(20),
-                    child: LinearProgressIndicator(
-                      value: _practiceCompletedAyahs.length / 148,
-                      minHeight: 7,
-                      backgroundColor: const Color(0xFF234747),
-                      valueColor: const AlwaysStoppedAnimation<Color>(_teal),
-                    ),
+                    border: Border.all(color: _teal.withValues(alpha: .8), width: 1.2),
+                    boxShadow: [BoxShadow(color: _teal.withValues(alpha: .12), blurRadius: 12)],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: _surface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: _gold.withValues(alpha: .4)),
-              ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(_status, textAlign: TextAlign.center,
-                    style: const TextStyle(height: 1.6)),
-                  if (_downloadProgress.isNotEmpty) ...[
+                  child: Column(children: [
+                    SizedBox(height: 80, child: Stack(alignment: Alignment.center, children: [
+                      Positioned.fill(child: _LiveSoundWave(active: _listening)),
+                      Container(
+                        width: 70, height: 70,
+                        decoration: BoxDecoration(shape: BoxShape.circle,
+                          gradient: const LinearGradient(colors: [Color(0xFF0A665B), Color(0xFF032C2B)]),
+                          border: Border.all(color: _gold, width: 2.5),
+                          boxShadow: [BoxShadow(color: _teal.withValues(alpha: .35), blurRadius: 15)]),
+                        child: Icon(_listening ? Icons.graphic_eq_rounded : Icons.mic_rounded,
+                          color: _gold, size: 38),
+                      ),
+                    ])),
+                    const SizedBox(height: 5),
+                    Text(_listening ? '● تلاوت سنی جا رہی ہے' :
+                      (_heard.isNotEmpty ? 'تلاوت موصول ہو گئی' : 'مائیکروفون سے تلاوت شروع کریں'),
+                      style: const TextStyle(color: _teal, fontSize: 13)),
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(child: _miniAction('دوبارہ پڑھیں', Icons.replay_rounded,
+                    () => _runTake(useSample: false))),
+                  const SizedBox(width: 7),
+                  Expanded(child: _miniAction('نمونہ سنیں', Icons.play_arrow_rounded,
+                    () => _runTake(useSample: true))),
+                  const SizedBox(width: 7),
+                  Expanded(child: _miniAction(_listening ? 'روکیں' : 'حفظ سنائیں',
+                    _listening ? Icons.pause_circle_filled : Icons.mic_rounded,
+                    _listening ? _stopTake : () => _runTake(useSample: false))),
+                  const SizedBox(width: 7),
+                  Expanded(child: _miniAction('مکمل کریں', Icons.stop_rounded,
+                    _listening ? _stopTake : () => setState(() {
+                      _practiceCompletedAyahs.add(_selectedPracticeKey);
+                    }))),
+                ]),
+                const SizedBox(height: 14),
+                _ornatePanel(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const Text('براہِ راست صوتی نتیجہ (Live Feedback)',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
+                    const Divider(color: _gold, height: 18),
+                    if (_heard.isEmpty)
+                      const Text('تلاوت کے بعد موصول ہونے والا صوتی متن یہاں دکھایا جائے گا۔',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.8))
+                    else ...[
+                      Text(_heard, textAlign: TextAlign.right, textDirection: TextDirection.rtl,
+                        style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.8)),
+                    ],
                     const SizedBox(height: 8),
-                    Text(_downloadProgress, textAlign: TextAlign.center,
-                      style: const TextStyle(color: _teal)),
-                  ],
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: busy || _listening ? null : _loadModel,
-                    icon: busy
-                      ? const SizedBox(width: 18, height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.download_rounded),
-                    label: Text(busy ? 'تیاری جاری ہے…' : 'ماڈل ڈاؤن لوڈ / تیار کریں'),
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 10),
-                    SelectableText(_error!,
-                      style: const TextStyle(color: Colors.redAccent)),
-                  ],
-                ],
-              ),
+                    const Text('نوٹ: یہ صوتی شناخت ہے؛ ابھی اسے تجوید کی تصدیق، درستگی کے فیصد یا مستند غلطی کی رپورٹ نہ سمجھیں۔',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.6)),
+                    if (_error != null) ...[
+                      const SizedBox(height: 8),
+                      Text(_error!, textAlign: TextAlign.right,
+                        style: const TextStyle(color: Colors.orangeAccent, fontSize: 12)),
+                    ],
+                  ]),
+                ),
+                const SizedBox(height: 12),
+                _ornatePanel(
+                  child: Column(children: [
+                    Row(children: [
+                      const Text('آیت کی پیش رفت', style: TextStyle(color: _gold, fontSize: 15)),
+                      const Spacer(),
+                      Text('$_selectedAyah / $ayahCount',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ]),
+                    const SizedBox(height: 9),
+                    ClipRRect(borderRadius: BorderRadius.circular(20),
+                      child: LinearProgressIndicator(value: progress, minHeight: 8,
+                        backgroundColor: const Color(0xFF244746),
+                        valueColor: const AlwaysStoppedAnimation<Color>(_teal))),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      Expanded(child: Text('مشق مکمل: $done آیات',
+                        style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                      TextButton.icon(
+                        onPressed: _listening ? null : () => setState(() {
+                          if (_practiceCompletedAyahs.contains(_selectedPracticeKey)) {
+                            _practiceCompletedAyahs.remove(_selectedPracticeKey);
+                          } else {
+                            _practiceCompletedAyahs.add(_selectedPracticeKey);
+                          }
+                        }),
+                        icon: Icon(_practiceCompletedAyahs.contains(_selectedPracticeKey)
+                          ? Icons.check_circle : Icons.radio_button_unchecked,
+                          color: _teal),
+                        label: Text(_practiceCompletedAyahs.contains(_selectedPracticeKey)
+                          ? 'مکمل نشان زد' : 'مشق مکمل کریں',
+                          style: const TextStyle(color: _teal)),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ]),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'اہم: خودکار شناخت ابھی تجرباتی ہے۔ یہ مستند قاری یا استاد کا متبادل نہیں۔',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, height: 1.6),
+            _ornatePanel(
+              child: Column(children: [
+                Text(_status, textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, height: 1.6)),
+                if (_downloadProgress.isNotEmpty) ...[
+                  const SizedBox(height: 7),
+                  Text(_downloadProgress, textAlign: TextAlign.center,
+                    style: const TextStyle(color: _teal)),
+                ],
+                const SizedBox(height: 10),
+                SizedBox(width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: busy || _listening ? null : _loadModel,
+                    icon: busy ? const SizedBox(width: 18, height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.download_rounded),
+                    label: Text(busy ? 'تیاری جاری ہے…' : 'آواز شناخت کرنے والا ماڈل تیار کریں'),
+                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFF0A5A50),
+                      foregroundColor: Colors.white, side: const BorderSide(color: _gold)),
+                  ),
+                ),
+              ]),
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'مفت خدمت، صدقۂ جاریہ',
+            const SizedBox(height: 12),
+            const Text('مفت خدمت، صدقۂ جاریہ',
               textAlign: TextAlign.center,
-              style: TextStyle(color: _gold, height: 1.6),
-            ),
+              style: TextStyle(color: _gold, fontSize: 14, height: 1.8)),
+            const Text('تلاوت کی رہنمائی کے لیے مستند استاد سے رجوع کریں۔',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white54, fontSize: 11)),
           ],
         ),
       ),
     );
   }
+
+  List<int> _ayahQuickNumbers(int count) {
+    if (count <= 12) return List<int>.generate(count, (i) => i + 1);
+    final start = ((_selectedAyah - 1) ~/ 12) * 12 + 1;
+    final end = math.min(start + 11, count);
+    return List<int>.generate(end - start + 1, (i) => start + i);
+  }
+
 }
+
+
+Widget _ornatePanel({required Widget child}) => Container(
+  padding: const EdgeInsets.all(13),
+  decoration: BoxDecoration(
+    color: const Color(0xFF052F30),
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: _gold.withValues(alpha: .9), width: 1.2),
+    boxShadow: [BoxShadow(color: _teal.withValues(alpha: .10), blurRadius: 12)],
+  ),
+  child: child,
+);
 
 Widget _selectorDropdown<T>({
   required T value,
