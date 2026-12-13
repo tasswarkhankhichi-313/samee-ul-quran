@@ -21,8 +21,8 @@ Last reviewed: 2026-12-13
 - Live microphone listening with a visible active indicator and stop control.
 - Display of the model's decoded output only.
 - Full Quran study/listening view with all 114 surahs selectable; selected surah exposes its exact ayah count and all ayah numbers. Selected ayah is reported to Quran Lab with `session.reportRecited` for documented usage statistics (not as an assessment).
-- Verbatim Tanzil Project Uthmani 1.1 Juz 1 text asset (148 ayahs), with original copyright/license notice retained, source attribution displayed in the recitation view, and an automated coverage/license test. The selected surah/ayah now displays its corresponding text from this asset.
-- Added a reproducible official Tanzil source downloader (`tools/download_tanzil_sources.py`) that stages the complete Uthmani XML and structural metadata without editing the downloaded text, checks 114 surahs / 6,236 ayahs / 114 metadata records, and records SHA-256 hashes.
+- Full Quran text asset `assets/quran/quran-uthmani-v1.1.txt` and 114-surah metadata are bundled. The listening screen now offers all 114 surahs and an ayah selector based on each surah's metadata; selected ayah text is displayed. Automated tests check 114 surahs, 6,236 numbered ayahs, unique keys and per-surah counts.
+- Added a reproducible Tanzil source downloader (`tools/download_tanzil_sources.py`) for obtaining official source files and recording SHA-256 hashes. It is not yet the provenance of the currently bundled mirror export.
 - Live phonetic token trace from `chunk.decoded.tokens`, with settled versus tentative token styling and per-token time/confidence available on tap/hover; this is sound-unit tracing, not Arabic word alignment.
 - Learner-controlled practice completion tracking for the seven Al-Fatihah ayahs; it records practice completion only and does not claim memorization correctness.
 - Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result.
@@ -38,11 +38,11 @@ Last reviewed: 2026-12-13
 ## Not yet implemented or verified
 - The app-owned calibrated audio-to-reference judge is not implemented. The backend text comparator is only a development test utility and is not connected to microphone audio or learner feedback. Quran Lab's SDK exposes calibration metadata and phonetic reference records but does not itself align or compare them with learner audio. Reference-pack conformance vectors are not a substitute for judge validation.
 - Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The app detects missing calibration/reference and reports it rather than inventing data.
-- The app now loads the full Quran text corpus and exposes all 114 surahs and their ayahs. Word-level timing/alignment is not included.
+- The app now loads the bundled full Quran text export and exposes all 114 surahs and their ayahs. Word-level timing/alignment is not included. The bundled export came from `dotquran/corpus` at the recorded source blob; exact byte/codepoint equivalence against a fresh official Tanzil download and the corresponding redistribution terms still require final audit before public release.
 - Licensed non-Mishary reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
 - The current token trace is phonetic output only; it is not yet aligned to the displayed Arabic words, so word-by-word highlighting remains disabled.
 - Immediate mid-ayah correction remains disabled until the exact streaming judge, calibration/reference data and published vectors are implemented and independently validated.
-- GitHub Actions validation is pending for the latest full-corpus implementation commits.
+- GitHub Actions Run #116 passed: Flutter analysis, Flutter tests, Android debug APK build, and artifact upload. This is CI validation, not physical-device acceptance.
 - The portal's generated apps key has not been verified against Android package ID `org.sameeulquran.sameeulquran`.
 - The key has not been installed on a developer machine as local `quranlab.json`.
 - No model download, sample clip, microphone session or diagnose report has yet been verified on a physical Android device.
@@ -104,3 +104,9 @@ For Android release, use the same key file at build time and never put the key i
 - App startup repeats structural coverage validation before enabling the Quran reader.
 - The earlier Juz 1-only asset remains in the repository for the original audit test; the active listening reader now uses the complete corpus asset.
 - Important: this completes Quran text coverage and surah/ayah navigation only. It does not complete licensed reciter audio, word timing, phonetic alignment, or validated Tajweed/audio correction.
+
+
+## CI build artifact
+- Run #116 passed both jobs: backend text tests and Android debug job (Flutter analyze, Flutter tests, debug APK build, artifact upload).
+- Artifact name: `samee-ul-quran-debug-apk`; it is a CI debug APK for installation testing only, not a Play Store release AAB.
+- Artifact is retained by GitHub Actions for 14 days from 2026-12-13 16:55 UTC.
