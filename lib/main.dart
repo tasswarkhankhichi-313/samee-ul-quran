@@ -371,27 +371,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     return _client!;
   }
 
-  void _validateReferenceAyah(
-    int surah,
-    int ayah,
-    List<TajweedReferenceWord> words,
-  ) {
-    if (words.isEmpty) {
-      throw StateError('Reference is empty for $surah:$ayah.');
-    }
-    for (var i = 0; i < words.length; i++) {
-      final word = words[i];
-      if (word.index != i ||
-          word.units.isEmpty ||
-          word.flags.length != word.units.length ||
-          word.forms.isEmpty ||
-          word.madd.any((entry) =>
-              entry.unit < 0 || entry.unit >= word.units.length)) {
-        throw StateError('Reference record failed validation at $surah:$ayah word ${i + 1}.');
-      }
-    }
-  }
-
   Future<TajweedModel> _getModel() async {
     if (_model != null) return _model!;
     final client = await _getClient();
