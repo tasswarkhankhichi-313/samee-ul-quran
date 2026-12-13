@@ -6,7 +6,7 @@ A free, charitable Quran memorisation listening assistant (Sadaqah Jariyah). The
 ## Product Quran coverage
 - Final product scope: the complete Quran, all 114 surahs, 6,236 ayahs and 30 juz.
 - A supervised madrasa pilot may be staged with a smaller verified subset for safety and evaluation, but this is a testing strategy only and does not reduce the final product scope.
-- The current Flutter screen still loads only the 148 Juz 1 ayahs; full-corpus UI/data integration is not yet complete.
+- Current feature branch integrates a full-corpus text asset with all 114 surah and ayah selectors. Public release is still gated on final source/licence verification and physical-device testing.
 - Learner recites from memory using the microphone.
 - Quran Lab TajweedFormer SDK performs recognition on the learner's device and returns what it heard.
 - The first working milestone displays recognised output only. It does not yet declare mistakes.
@@ -32,3 +32,7 @@ Teacher dashboards, social features, leaderboards, multiple-reciter selection, d
 - Official Tanzil download automation: `tools/download_tanzil_sources.py`.
 - Raw source staging and checksums: `data/raw/tanzil/README.md`.
 - The import script has been committed but has not yet been executed against Tanzil from a developer environment; no full Quran corpus is committed or bundled yet.
+
+
+## Current branch status
+The full Quran text and 114-surah/ayah navigation are implemented on `feature/full-quran-content-architecture`. The current GitHub Actions workflow builds a debug APK only; a signed Play Store AAB and device acceptance test are separate release tasks.
