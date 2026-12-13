@@ -123,3 +123,62 @@ Do not score omissions, substitutions, makharij, madd, ghunnah, or other Tajweed
 ## Current limitation
 
 This document defines the full-Quran target and data architecture. It does not claim that full Quran text, audio, timings, or validated Tajweed assessment have already been added to the app. Those assets and integrations must be sourced, licensed, imported, and tested before the feature is marked complete.
+
+
+## Free-source shortlist reviewed (13 December 2026)
+
+The following sources are candidates for the full-Quran build. "Free" is not treated as permission to mirror or redistribute every recording; the exact upstream terms below govern.
+
+### Arabic text and structure — primary candidate
+
+**Quran Core Dataset** — https://github.com/mjmirza/quran-dataset
+- README describes all 6,236 ayahs across 114 surahs, Uthmani text, and juz/hizb/manzil/ruku/page/sajda metadata.
+- Dataset's own schema/code is CC BY 4.0; the underlying Tanzil text and metadata retain Tanzil attribution/CC BY 3.0 requirements.
+- Candidate for import after checking the actual release files, NOTICE, hashes, counts, and comparison against the already-used Tanzil Juz 1 asset.
+- Do not replace the current Juz 1 asset until a complete full-corpus validation passes.
+
+**Mushaf-Learning/quran-text** — https://github.com/Mushaf-Learning/quran-text
+- Candidate mirror for Uthmani/Simple text, translations and structural metadata.
+- Its README says MIT for repository code/data packaging while Quran text remains Tanzil-sourced and requires Tanzil attribution. Verify exact files and notices before use; do not infer that every included translation shares the same licence.
+
+### Audio — preferred free educational candidate, subject to terms
+
+**Islamic Network / alquran.cloud audio corpus**, mirrored as a manifest and release assets by **MohamedAbulgasem/Taqwa-data** — https://github.com/MohamedAbulgasem/Taqwa-data
+- Its manifest enumerates reciters and 114 surah audio bundles with byte sizes and SHA-256 hashes. It includes Mishary Alafasy and multiple other reciters.
+- The repository documents upstream Islamic Network terms as free, non-commercial redistribution for personal and educational use; audio copyright remains with the reciters/estates.
+- This appears compatible in principle with a genuinely free, non-commercial, charitable educational app, but verify the current upstream terms and exact reciter entries before bundling or mirroring. Preserve required credits and remove any recording if its rights holder requests removal.
+- Prefer optional streaming/individual-surah download. Do not package the entire audio corpus into the base APK: the manifest reports roughly 860 MB for the Alafasy corpus alone.
+
+**Mushaf-Learning/quran-audio / EveryAyah** — https://github.com/Mushaf-Learning/quran-audio
+- Useful catalogue and URL mapping for 79+ reciters, including Al-Husary, Abdul Basit, Sudais, Saad Al-Ghamdi and others.
+- The repository explicitly says its MIT licence covers metadata/scripts, not the hosted recordings. Treat EveryAyah audio as a streaming candidate only after checking the host's terms; do not assume its files can be mirrored or bundled.
+
+### Word-level timings — candidate
+
+**Qur'anic Universal Audio (QUA)** — https://github.com/QUD-Technologies/quranic-universal-audio
+- Provides verse/word/letter alignment data and audio catalogues.
+- Its QUA Dataset License 1.0 requires the relevant app feature to remain free to every user, prohibits selling/gating/rationing the feature, and prohibits republishing the raw or converted dataset. That is broadly aligned with this project's no-ads/no-paid-tier commitment.
+- Obtain timing data only through QUA's official release channels. The recitation recordings themselves remain owned by their respective rights holders and are not relicensed by QUA.
+- Validate timings against the exact recording asset before enabling synchronized highlighting.
+
+**Quran Recitation Alignment Benchmark** — https://huggingface.co/datasets/QUD-Technologies/quran-alignment-benchmark
+- CC BY 4.0 benchmark with reviewed word-level ground truth for its included recordings. Useful for evaluating alignment, not a substitute for complete production timing coverage.
+
+### Research-only / not a default production asset
+
+**Tadabur** — https://huggingface.co/datasets/FaisaI/tadabur
+- Large multi-reciter corpus with verse/word timestamps, but listed CC BY-NC 4.0. Treat as research/evaluation only unless the project's distribution and intended use are reviewed against the non-commercial ShareAlike terms.
+
+**AQQD** — https://www.sciencedirect.com/science/article/pii/S2352340926005226
+- Research dataset described as CC0 and covering selected surahs/reciters. Useful for model research, but not complete Quran audio coverage.
+
+## Next implementation gate
+
+1. Import the complete Quran Core text/metadata candidate into a staging directory (not directly into production assets).
+2. Retain all NOTICE/licence files and upstream commit/release identifiers.
+3. Generate SHA-256 manifests and run coverage checks for 114 surahs, 6,236 ayahs and 30 juz; compare overlapping Juz 1 text exactly with the existing licensed asset.
+4. Generate a reciter catalogue from the Taqwa-data manifest, but do not download audio into the app until upstream terms and each recording entry have been reviewed.
+5. Obtain QUA timing data through its official release channel and validate the exact reciter/audio mapping before turning on word highlighting.
+6. Keep the current Quran Lab recitation-judging limitation unchanged: datasets and timestamps do not constitute a validated Tajweed judge.
+
+No external corpus has been copied into the app in this documentation-only update. This shortlist is a source review and implementation plan, not a claim of completed full-Quran integration.
