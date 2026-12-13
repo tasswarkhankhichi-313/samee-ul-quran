@@ -524,60 +524,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     }
   }
 
-  Widget _buildLiveTokenTrace() {
-    final decoded = _liveDecoded;
-    final tokens = decoded?.tokens ?? const [];
-    final settled = decoded?.settled ?? 0;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF082B2D),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _teal.withValues(alpha: .35)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text('آواز کی لائیو ٹریکنگ',
-            textAlign: TextAlign.right,
-            style: TextStyle(color: _teal, fontSize: 15,
-              fontWeight: FontWeight.w600)),
-          const SizedBox(height: 5),
-          Text(
-            tokens.isEmpty
-              ? (_listening ? 'آواز کے یونٹس کا انتظار ہے…' :
-                 'تلاوت شروع ہونے پر سنے گئے صوتی یونٹس یہاں آئیں گے۔')
-              : 'مستحکم یونٹس: $settled / ${tokens.length}',
-            textAlign: TextAlign.right,
-            style: const TextStyle(color: Colors.white60, fontSize: 11)),
-          if (tokens.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 5,
-              runSpacing: 6,
-              children: List.generate(tokens.length, (index) {
-                final token = tokens[index];
-                return Tooltip(
-                  message: '${token.firstMs} ms  •  ${((token.confidence ?? 0) * 100).toStringAsFixed(1)}٪',
-                  child: _SoundTokenChip(
-                    label: token.name,
-                    settled: index < settled,
-                  ),
-                );
-              }),
-            ),
-          ],
-          const SizedBox(height: 7),
-          const Text(
-            'یہ ماڈل کے شناخت کردہ صوتی یونٹس ہیں، قرآنی الفاظ کی تصدیق یا غلطی کا فیصلہ نہیں۔',
-            textAlign: TextAlign.right,
-            style: TextStyle(color: Colors.white54, fontSize: 10, height: 1.5)),
-        ],
-      ),
-    );
-  }
 
   Widget _buildModelDiagnostics() {
     final model = _model;
@@ -809,8 +755,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   const SizedBox(height: 14),
                   _LiveSoundWave(active: _listening),
                   const SizedBox(height: 9),
-                  _buildLiveTokenTrace(),
-                  const SizedBox(height: 8),
                   Text(
                     _listening ? '● آپ کی تلاوت سنی جا رہی ہے' :
                     (_heard.isNotEmpty ? 'تلاوت موصول ہو گئی' : 'مائیکروفون سے تلاوت شروع کریں'),
@@ -864,17 +808,19 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                               title: const Text('ماڈل کی خام صوتی شناخت دیکھیں',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(color: _teal, fontSize: 13)),
-                              children: [
-                                SelectableText(_heard,
+                              children: const [
+                                Text(
+                                  'خام صوتی یونٹس اسکرین پر نہیں دکھائے جاتے۔ لفظ وار ہائی لائٹ صرف آڈیو کے مستند وقت اور قرآنی لفظ کی درست مطابقت ملنے پر چلے گی۔',
                                   textAlign: TextAlign.right,
-                                  style: const TextStyle(color: Colors.white70,
-                                    fontSize: 15, height: 1.8)),
+                                  style: TextStyle(color: Colors.white70,
+                                    fontSize: 13, height: 1.8),
+                                ),
                               ],
                             ),
                           ),
                         const SizedBox(height: 7),
                         const Text(
-                          'یہ صوتی شناخت ہے، قرآنی لفظ کی تصدیق یا تجوید کا فیصلہ نہیں۔ لفظ بہ لفظ ٹریسنگ صرف مستند alignment اور جانچی ہوئی calibration کے بعد فعال ہوگی۔',
+                          'تلاوت کے دوران عربی آیت کے اصل الفاظ ہی نمایاں ہوں گے؛ انگریزی صوتی یونٹس یا الگ ٹریسنگ لاگ نہیں دکھایا جائے گا۔',
                           textAlign: TextAlign.right,
                           style: TextStyle(color: Colors.white60,
                             fontSize: 11, height: 1.5),
