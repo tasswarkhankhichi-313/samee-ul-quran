@@ -586,6 +586,90 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     );
   }
 
+  Widget _buildModelDiagnostics() {
+    final model = _model;
+    if (model == null) return const SizedBox.shrink();
+
+    final calibration = model.calibration;
+    final context = model.defaultContext;
+    final rows = <Widget>[
+      _diagnosticRow('ماڈل شناخت', '${model.id} • ${model.version}'),
+      _diagnosticRow('Build', model.build.substring(0, 12)),
+      _diagnosticRow('Default context', context),
+      _diagnosticRow('دستیاب contexts', model.contexts.join('، ')),
+      _diagnosticRow('قرآنی حوالہ', _referenceReady ? '148 آیات کا ریکارڈ دستیاب' : 'مکمل دستیاب نہیں'),
+      _diagnosticRow('Calibration', calibration == null ? 'دستیاب نہیں' : calibration.format),
+    ];
+
+    if (calibration != null) {
+      rows.add(_diagnosticRow(
+        'Calibration SHA-256',
+        calibration.sha256.length >= 12
+            ? calibration.sha256.substring(0, 12)
+            : calibration.sha256,
+      ));
+      for (final siteClass in calibration.classes) {
+        rows.add(_diagnosticRow(
+          siteClass,
+          calibration.status(context, siteClass) ?? 'status نامعلوم',
+        ));
+      }
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF082B2D),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _gold.withValues(alpha: .35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'ماڈل کی تکنیکی حالت',
+            textAlign: TextAlign.right,
+            style: TextStyle(color: _gold, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          ...rows,
+          const SizedBox(height: 8),
+          const Text(
+            'یہ صرف ماڈل اور calibration کی تشخیصی معلومات ہیں۔ جب تک سرکاری engine vectors کے ساتھ اسکورنگ کی تصدیق نہیں ہوتی، ایپ کسی تلاوت کو غلط قرار نہیں دے گی۔',
+            textAlign: TextAlign.right,
+            style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.6),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _diagnosticRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.left,
+              style: const TextStyle(color: _teal, fontSize: 11),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            textAlign: TextAlign.right,
+            style: const TextStyle(color: Colors.white70, fontSize: 11),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _activeSession?.cancel();
@@ -882,6 +966,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     SelectableText(_error!,
                       style: const TextStyle(color: Colors.redAccent)),
                   ],
+                  _buildModelDiagnostics(),
                 ],
               ),
             ),
