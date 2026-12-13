@@ -293,11 +293,11 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       final raw = await rootBundle.loadString('assets/quran/juz1_uthmani.txt');
       final ayahs = raw.split('\n').map((line) => line.trim())
           .where((line) => line.isNotEmpty && !line.startsWith('#')).toList(growable: false);
-      if (ayahs.length != 148) {
-        throw FormatException('Expected 148 Juz 1 ayahs, found ${ayahs.length}.');
+      if (ayahs.length < 7) {
+        throw FormatException('Expected at least 7 Al-Fatihah ayahs, found ${ayahs.length}.');
       }
       if (!mounted) return;
-      setState(() { _juzOneAyahs = ayahs; _quranTextLoading = false; _quranTextError = null; });
+      setState(() { _juzOneAyahs = ayahs.take(7).toList(growable: false); _quranTextLoading = false; _quranTextError = null; });
     } catch (error) {
       if (!mounted) return;
       setState(() { _quranTextLoading = false; _quranTextError = error.toString(); });
@@ -305,13 +305,13 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   }
 
   String? get _selectedAyahText {
-    if (_juzOneAyahs.length != 148) return null;
-    final index = _selectedSurah == 1 ? _selectedAyah - 1 : 7 + _selectedAyah - 1;
-    if (index < 0 || index >= _juzOneAyahs.length) return null;
+    if (_juzOneAyahs.length != 7) return null;
+    final index = _selectedAyah - 1;
+    if (index < 0 || index >= 7) return null;
     return _juzOneAyahs[index];
   }
 
-  int get _selectedSurahAyahCount => _selectedSurah == 1 ? 7 : 141;
+  int get _selectedSurahAyahCount => 7;
 
   Future<TajweedClient> _getClient() async {
     if (_client != null) return _client!;
@@ -371,22 +371,15 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     if (reference != null) {
       try {
         await reference.fetch();
-        // Juz 1: Al-Fatihah 1:1-7 and Al-Baqarah 2:1-141.
-        // Load every phonetic reference record; this verifies pack coverage,
-        // but does not score learner audio or declare recitation errors.
+        // Initial supervised test scope: Al-Fatihah only (7 ayahs).
+        // Validate only these seven reference records; no Al-Baqarah scope.
         for (var ayah = 1; ayah <= 7; ayah++) {
           final words = await reference.words(1, ayah);
           _validateReferenceAyah(1, ayah, words);
           await reference.crossAyah(1, ayah);
           juzAyahs++;
         }
-        for (var ayah = 1; ayah <= 141; ayah++) {
-          final words = await reference.words(2, ayah);
-          _validateReferenceAyah(2, ayah, words);
-          await reference.crossAyah(2, ayah);
-          juzAyahs++;
-        }
-        referenceReady = juzAyahs == 148;
+        referenceReady = juzAyahs == 7;
       } catch (_) {
         referenceReady = false;
       }
@@ -531,56 +524,86 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     }
   }
 
-  Widget _buildLiveTokenTrace() {
-    final decoded = _liveDecoded;
-    final tokens = decoded?.tokens ?? const [];
-    final settled = decoded?.settled ?? 0;
+
+  Widget _buildModelDiagnostics() {
+    final model = _model;
+    if (model == null) return const SizedBox.shrink();
+
+    final calibration = model.calibration;
+    final context = model.defaultContext;
+    final rows = <Widget>[
+      _diagnosticRow('ماڈل شناخت', '${model.id} • ${model.version}'),
+      _diagnosticRow('Build', model.build.substring(0, 12)),
+      _diagnosticRow('Default context', context),
+      _diagnosticRow('دستیاب contexts', model.contexts.join('، ')),
+      _diagnosticRow('قرآنی حوالہ', _referenceReady ? 'سورۃ الفاتحہ کی 7 آیات دستیاب' : 'مکمل دستیاب نہیں'),
+      _diagnosticRow('Calibration', calibration == null ? 'دستیاب نہیں' : calibration.format),
+    ];
+
+    if (calibration != null) {
+      rows.add(_diagnosticRow(
+        'Calibration SHA-256',
+        calibration.sha256.length >= 12
+            ? calibration.sha256.substring(0, 12)
+            : calibration.sha256,
+      ));
+      for (final siteClass in calibration.classes) {
+        rows.add(_diagnosticRow(
+          siteClass,
+          calibration.status(context, siteClass) ?? 'status نامعلوم',
+        ));
+      }
+    }
+
     return Container(
       width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: const Color(0xFF082B2D),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _teal.withValues(alpha: .35)),
+        border: Border.all(color: _gold.withValues(alpha: .35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('آواز کی لائیو ٹریکنگ',
-            textAlign: TextAlign.right,
-            style: TextStyle(color: _teal, fontSize: 15,
-              fontWeight: FontWeight.w600)),
-          const SizedBox(height: 5),
-          Text(
-            tokens.isEmpty
-              ? (_listening ? 'آواز کے یونٹس کا انتظار ہے…' :
-                 'تلاوت شروع ہونے پر سنے گئے صوتی یونٹس یہاں آئیں گے۔')
-              : 'مستحکم یونٹس: $settled / ${tokens.length}',
-            textAlign: TextAlign.right,
-            style: const TextStyle(color: Colors.white60, fontSize: 11)),
-          if (tokens.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 5,
-              runSpacing: 6,
-              children: List.generate(tokens.length, (index) {
-                final token = tokens[index];
-                return Tooltip(
-                  message: '${token.firstMs} ms  •  ${((token.confidence ?? 0) * 100).toStringAsFixed(1)}٪',
-                  child: _SoundTokenChip(
-                    label: token.name,
-                    settled: index < settled,
-                  ),
-                );
-              }),
-            ),
-          ],
-          const SizedBox(height: 7),
           const Text(
-            'یہ ماڈل کے شناخت کردہ صوتی یونٹس ہیں، قرآنی الفاظ کی تصدیق یا غلطی کا فیصلہ نہیں۔',
+            'ماڈل کی تکنیکی حالت',
             textAlign: TextAlign.right,
-            style: TextStyle(color: Colors.white54, fontSize: 10, height: 1.5)),
+            style: TextStyle(color: _gold, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          ...rows,
+          const SizedBox(height: 8),
+          const Text(
+            'یہ صرف ماڈل اور calibration کی تشخیصی معلومات ہیں۔ جب تک سرکاری engine vectors کے ساتھ اسکورنگ کی تصدیق نہیں ہوتی، ایپ کسی تلاوت کو غلط قرار نہیں دے گی۔',
+            textAlign: TextAlign.right,
+            style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.6),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _diagnosticRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.left,
+              style: const TextStyle(color: _teal, fontSize: 11),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            textAlign: TextAlign.right,
+            style: const TextStyle(color: Colors.white70, fontSize: 11),
+          ),
         ],
       ),
     );
@@ -637,18 +660,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     Expanded(child: _selectorDropdown<int>(
                       value: _selectedSurah,
                       items: const [
-                        DropdownMenuItem(value: 1, child: Text('الفاتحہ')),
-                        DropdownMenuItem(value: 2, child: Text('البقرہ')),
+                        DropdownMenuItem(value: 1, child: Text('سورۃ الفاتحہ')),
                       ],
-                      onChanged: _listening || busy ? null : (value) {
-                        if (value == null) return;
-                        setState(() {
-                          _selectedSurah = value;
-                          _selectedAyah = 1;
-                          _heard = '';
-                          _liveDecoded = null;
-                        });
-                      },
+                      onChanged: null,
                     )),
                     const SizedBox(width: 7),
                     Expanded(child: _selectorDropdown<int>(
@@ -676,7 +690,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       border: Border.all(color: _gold.withValues(alpha: .55)),
                     ),
                     child: Column(children: [
-                      Text(_selectedSurah == 1 ? 'سورۃ الفاتحہ' : 'سورۃ البقرہ',
+                      const Text('سورۃ الفاتحہ',
                         style: const TextStyle(color: _gold, fontSize: 14)),
                       const SizedBox(height: 12),
                       if (_quranTextLoading)
@@ -741,8 +755,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   const SizedBox(height: 14),
                   _LiveSoundWave(active: _listening),
                   const SizedBox(height: 9),
-                  _buildLiveTokenTrace(),
-                  const SizedBox(height: 8),
                   Text(
                     _listening ? '● آپ کی تلاوت سنی جا رہی ہے' :
                     (_heard.isNotEmpty ? 'تلاوت موصول ہو گئی' : 'مائیکروفون سے تلاوت شروع کریں'),
@@ -796,17 +808,19 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                               title: const Text('ماڈل کی خام صوتی شناخت دیکھیں',
                                 textAlign: TextAlign.right,
                                 style: TextStyle(color: _teal, fontSize: 13)),
-                              children: [
-                                SelectableText(_heard,
+                              children: const [
+                                Text(
+                                  'خام صوتی یونٹس اسکرین پر نہیں دکھائے جاتے۔ لفظ وار ہائی لائٹ صرف آڈیو کے مستند وقت اور قرآنی لفظ کی درست مطابقت ملنے پر چلے گی۔',
                                   textAlign: TextAlign.right,
-                                  style: const TextStyle(color: Colors.white70,
-                                    fontSize: 15, height: 1.8)),
+                                  style: TextStyle(color: Colors.white70,
+                                    fontSize: 13, height: 1.8),
+                                ),
                               ],
                             ),
                           ),
                         const SizedBox(height: 7),
                         const Text(
-                          'یہ صوتی شناخت ہے، قرآنی لفظ کی تصدیق یا تجوید کا فیصلہ نہیں۔ لفظ بہ لفظ ٹریسنگ صرف مستند alignment اور جانچی ہوئی calibration کے بعد فعال ہوگی۔',
+                          'تلاوت کے دوران عربی آیت کے اصل الفاظ ہی نمایاں ہوں گے؛ انگریزی صوتی یونٹس یا الگ ٹریسنگ لاگ نہیں دکھایا جائے گا۔',
                           textAlign: TextAlign.right,
                           style: TextStyle(color: Colors.white60,
                             fontSize: 11, height: 1.5),
@@ -818,7 +832,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   Row(children: [
                     const Text('مشق کی پیش رفت', style: TextStyle(color: _teal)),
                     const Spacer(),
-                    Text('${_practiceCompletedAyahs.length} / 148 آیات',
+                    Text('${_practiceCompletedAyahs.length} / 7 آیات',
                       style: const TextStyle(color: _gold)),
                   ]),
                   CheckboxListTile(
@@ -842,7 +856,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: LinearProgressIndicator(
-                      value: _practiceCompletedAyahs.length / 148,
+                      value: _practiceCompletedAyahs.length / 7,
                       minHeight: 7,
                       backgroundColor: const Color(0xFF234747),
                       valueColor: const AlwaysStoppedAnimation<Color>(_teal),
@@ -882,6 +896,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     SelectableText(_error!,
                       style: const TextStyle(color: Colors.redAccent)),
                   ],
+                  _buildModelDiagnostics(),
                 ],
               ),
             ),
