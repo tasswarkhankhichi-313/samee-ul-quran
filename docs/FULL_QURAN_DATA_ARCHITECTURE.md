@@ -1,6 +1,6 @@
 # Full Quran Content Architecture
 
-Status: proposed implementation plan (not yet integrated into the Flutter app)
+Status: partially implemented on `feature/full-quran-content-architecture`; audio, trusted timings, and validated correction remain unimplemented.
 
 ## Product target
 
@@ -18,7 +18,7 @@ Use the verbatim Tanzil Uthmani text as the canonical offline Arabic text asset,
 - Show clear source attribution in the app and link to https://tanzil.net.
 - Track upstream updates and run integrity/coverage checks before accepting an update.
 
-Tanzil states that verbatim copies may be copied and distributed, but changing the text is not allowed. The project must not split, re-tokenize, or reassemble the canonical source in a way that changes its text. Any derived word-position index must be stored separately and must preserve exact source substrings.
+Tanzil states that verbatim copies may be copied and distributed, but changing the text is not allowed. The project must not alter the canonical Arabic text. The currently bundled export is structured as surah/ayah records from a community mirror; before public release, compare each Arabic string against a fresh official Tanzil download without Unicode normalization and confirm that this representation and redistribution comply with Tanzil's terms. Any derived word-position index must be stored separately and must preserve exact source substrings.
 
 Source: https://tanzil.net/docs/Text_License
 Download: https://tanzil.net/download/
@@ -214,3 +214,12 @@ Potential non-Mishary candidates visible in the prior v5.1 release listing inclu
 - **Audio/timings:** inspect QUA v5.2.0 catalogue and manifest; shortlist non-Mishary full-coverage reciters, then verify each upstream audio host's terms independently.
 - **No false synchronization:** use QUA word timestamps only with the exact paired recording and its exact asset/version. If no matching validated timing is available, highlight the ayah only.
 - **No production import yet:** this audit is not a claim that the full Quran text, recordings or timing files have been added to the Flutter assets.
+
+
+## Implementation update (13 December 2026)
+- Bundled text export and surah metadata are integrated in the Flutter branch.
+- Listening screen now exposes all 114 surahs and ayah selectors based on the selected surah's ayah count.
+- Automated coverage test validates 114 surahs, 6,236 numbered ayahs, unique surah:ayah keys and per-surah counts.
+- GitHub Actions Run #116 passed Flutter analysis, Flutter tests and Android debug APK build/upload.
+- Remaining source gate: bundled text was sourced from the `dotquran/corpus` mirror at the source blob recorded in `assets/quran/surah_metadata.json`; exact official-source equivalence and licence suitability must be independently confirmed before public release.
+- Remaining product gates: signed AAB, physical-device checks, licensed reciter audio, exact timing data and validated recitation correction.
