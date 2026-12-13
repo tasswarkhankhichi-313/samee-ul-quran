@@ -21,6 +21,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/quran/juz1_uthmani.txt
     - assets/images/samee_ul_quran_icon.png
     - assets/images/dashboard_reference.jpg
     - assets/images/hifz_listening_screen.png
