@@ -695,6 +695,11 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: Colors.orangeAccent, fontSize: 13)),
                         ),
+                      const Text(
+                        'قرآنی متن: Tanzil Project — Uthmani 1.1 | CC BY 3.0',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: _teal, fontSize: 10),
+                      ),
                       const SizedBox(height: 12),
                       if (_selectedSurah == 1) Wrap(
                         alignment: WrapAlignment.center,
