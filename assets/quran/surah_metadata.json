@@ -1,0 +1,694 @@
+{
+  "source": "Tanzil Project",
+  "sourceUrl": "https://tanzil.net",
+  "sourceRepository": "https://github.com/dotquran/corpus",
+  "sourceRevision": "main; source blob ce2c178c3555e0d80530f96d2328c8499df756c7",
+  "textVersion": "Uthmani, Version 1.1",
+  "license": "Creative Commons Attribution 3.0",
+  "surahs": [
+    {
+      "number": 1,
+      "nameArabic": "الفاتحة",
+      "revelation": "مكية",
+      "ayahCount": 7
+    },
+    {
+      "number": 2,
+      "nameArabic": "البقرة",
+      "revelation": "مدنية",
+      "ayahCount": 286
+    },
+    {
+      "number": 3,
+      "nameArabic": "آل عمران",
+      "revelation": "مدنية",
+      "ayahCount": 200
+    },
+    {
+      "number": 4,
+      "nameArabic": "النساء",
+      "revelation": "مدنية",
+      "ayahCount": 176
+    },
+    {
+      "number": 5,
+      "nameArabic": "المائدة",
+      "revelation": "مدنية",
+      "ayahCount": 120
+    },
+    {
+      "number": 6,
+      "nameArabic": "الأنعام",
+      "revelation": "مكية",
+      "ayahCount": 165
+    },
+    {
+      "number": 7,
+      "nameArabic": "الأعراف",
+      "revelation": "مكية",
+      "ayahCount": 206
+    },
+    {
+      "number": 8,
+      "nameArabic": "الأنفال",
+      "revelation": "مدنية",
+      "ayahCount": 75
+    },
+    {
+      "number": 9,
+      "nameArabic": "التوبة",
+      "revelation": "مدنية",
+      "ayahCount": 129
+    },
+    {
+      "number": 10,
+      "nameArabic": "يونس",
+      "revelation": "مكية",
+      "ayahCount": 109
+    },
+    {
+      "number": 11,
+      "nameArabic": "هود",
+      "revelation": "مكية",
+      "ayahCount": 123
+    },
+    {
+      "number": 12,
+      "nameArabic": "يوسف",
+      "revelation": "مكية",
+      "ayahCount": 111
+    },
+    {
+      "number": 13,
+      "nameArabic": "الرعد",
+      "revelation": "مدنية",
+      "ayahCount": 43
+    },
+    {
+      "number": 14,
+      "nameArabic": "إبراهيم",
+      "revelation": "مكية",
+      "ayahCount": 52
+    },
+    {
+      "number": 15,
+      "nameArabic": "الحجر",
+      "revelation": "مكية",
+      "ayahCount": 99
+    },
+    {
+      "number": 16,
+      "nameArabic": "النحل",
+      "revelation": "مكية",
+      "ayahCount": 128
+    },
+    {
+      "number": 17,
+      "nameArabic": "الإسراء",
+      "revelation": "مكية",
+      "ayahCount": 111
+    },
+    {
+      "number": 18,
+      "nameArabic": "الكهف",
+      "revelation": "مكية",
+      "ayahCount": 110
+    },
+    {
+      "number": 19,
+      "nameArabic": "مريم",
+      "revelation": "مكية",
+      "ayahCount": 98
+    },
+    {
+      "number": 20,
+      "nameArabic": "طه",
+      "revelation": "مكية",
+      "ayahCount": 135
+    },
+    {
+      "number": 21,
+      "nameArabic": "الأنبياء",
+      "revelation": "مكية",
+      "ayahCount": 112
+    },
+    {
+      "number": 22,
+      "nameArabic": "الحج",
+      "revelation": "مدنية",
+      "ayahCount": 78
+    },
+    {
+      "number": 23,
+      "nameArabic": "المؤمنون",
+      "revelation": "مكية",
+      "ayahCount": 118
+    },
+    {
+      "number": 24,
+      "nameArabic": "النور",
+      "revelation": "مدنية",
+      "ayahCount": 64
+    },
+    {
+      "number": 25,
+      "nameArabic": "الفرقان",
+      "revelation": "مكية",
+      "ayahCount": 77
+    },
+    {
+      "number": 26,
+      "nameArabic": "الشعراء",
+      "revelation": "مكية",
+      "ayahCount": 227
+    },
+    {
+      "number": 27,
+      "nameArabic": "النمل",
+      "revelation": "مكية",
+      "ayahCount": 93
+    },
+    {
+      "number": 28,
+      "nameArabic": "القصص",
+      "revelation": "مكية",
+      "ayahCount": 88
+    },
+    {
+      "number": 29,
+      "nameArabic": "العنكبوت",
+      "revelation": "مكية",
+      "ayahCount": 69
+    },
+    {
+      "number": 30,
+      "nameArabic": "الروم",
+      "revelation": "مكية",
+      "ayahCount": 60
+    },
+    {
+      "number": 31,
+      "nameArabic": "لقمان",
+      "revelation": "مكية",
+      "ayahCount": 34
+    },
+    {
+      "number": 32,
+      "nameArabic": "السجدة",
+      "revelation": "مكية",
+      "ayahCount": 30
+    },
+    {
+      "number": 33,
+      "nameArabic": "الأحزاب",
+      "revelation": "مدنية",
+      "ayahCount": 73
+    },
+    {
+      "number": 34,
+      "nameArabic": "سبأ",
+      "revelation": "مكية",
+      "ayahCount": 54
+    },
+    {
+      "number": 35,
+      "nameArabic": "فاطر",
+      "revelation": "مكية",
+      "ayahCount": 45
+    },
+    {
+      "number": 36,
+      "nameArabic": "يس",
+      "revelation": "مكية",
+      "ayahCount": 83
+    },
+    {
+      "number": 37,
+      "nameArabic": "الصافات",
+      "revelation": "مكية",
+      "ayahCount": 182
+    },
+    {
+      "number": 38,
+      "nameArabic": "ص",
+      "revelation": "مكية",
+      "ayahCount": 88
+    },
+    {
+      "number": 39,
+      "nameArabic": "الزمر",
+      "revelation": "مكية",
+      "ayahCount": 75
+    },
+    {
+      "number": 40,
+      "nameArabic": "غافر",
+      "revelation": "مكية",
+      "ayahCount": 85
+    },
+    {
+      "number": 41,
+      "nameArabic": "فصلت",
+      "revelation": "مكية",
+      "ayahCount": 54
+    },
+    {
+      "number": 42,
+      "nameArabic": "الشورى",
+      "revelation": "مكية",
+      "ayahCount": 53
+    },
+    {
+      "number": 43,
+      "nameArabic": "الزخرف",
+      "revelation": "مكية",
+      "ayahCount": 89
+    },
+    {
+      "number": 44,
+      "nameArabic": "الدخان",
+      "revelation": "مكية",
+      "ayahCount": 59
+    },
+    {
+      "number": 45,
+      "nameArabic": "الجاثية",
+      "revelation": "مكية",
+      "ayahCount": 37
+    },
+    {
+      "number": 46,
+      "nameArabic": "الأحقاف",
+      "revelation": "مكية",
+      "ayahCount": 35
+    },
+    {
+      "number": 47,
+      "nameArabic": "محمد",
+      "revelation": "مدنية",
+      "ayahCount": 38
+    },
+    {
+      "number": 48,
+      "nameArabic": "الفتح",
+      "revelation": "مدنية",
+      "ayahCount": 29
+    },
+    {
+      "number": 49,
+      "nameArabic": "الحجرات",
+      "revelation": "مدنية",
+      "ayahCount": 18
+    },
+    {
+      "number": 50,
+      "nameArabic": "ق",
+      "revelation": "مكية",
+      "ayahCount": 45
+    },
+    {
+      "number": 51,
+      "nameArabic": "الذاريات",
+      "revelation": "مكية",
+      "ayahCount": 60
+    },
+    {
+      "number": 52,
+      "nameArabic": "الطور",
+      "revelation": "مكية",
+      "ayahCount": 49
+    },
+    {
+      "number": 53,
+      "nameArabic": "النجم",
+      "revelation": "مكية",
+      "ayahCount": 62
+    },
+    {
+      "number": 54,
+      "nameArabic": "القمر",
+      "revelation": "مكية",
+      "ayahCount": 55
+    },
+    {
+      "number": 55,
+      "nameArabic": "الرحمن",
+      "revelation": "مدنية",
+      "ayahCount": 78
+    },
+    {
+      "number": 56,
+      "nameArabic": "الواقعة",
+      "revelation": "مكية",
+      "ayahCount": 96
+    },
+    {
+      "number": 57,
+      "nameArabic": "الحديد",
+      "revelation": "مدنية",
+      "ayahCount": 29
+    },
+    {
+      "number": 58,
+      "nameArabic": "المجادلة",
+      "revelation": "مدنية",
+      "ayahCount": 22
+    },
+    {
+      "number": 59,
+      "nameArabic": "الحشر",
+      "revelation": "مدنية",
+      "ayahCount": 24
+    },
+    {
+      "number": 60,
+      "nameArabic": "الممتحنة",
+      "revelation": "مدنية",
+      "ayahCount": 13
+    },
+    {
+      "number": 61,
+      "nameArabic": "الصف",
+      "revelation": "مدنية",
+      "ayahCount": 14
+    },
+    {
+      "number": 62,
+      "nameArabic": "الجمعة",
+      "revelation": "مدنية",
+      "ayahCount": 11
+    },
+    {
+      "number": 63,
+      "nameArabic": "المنافقون",
+      "revelation": "مدنية",
+      "ayahCount": 11
+    },
+    {
+      "number": 64,
+      "nameArabic": "التغابن",
+      "revelation": "مدنية",
+      "ayahCount": 18
+    },
+    {
+      "number": 65,
+      "nameArabic": "الطلاق",
+      "revelation": "مدنية",
+      "ayahCount": 12
+    },
+    {
+      "number": 66,
+      "nameArabic": "التحريم",
+      "revelation": "مدنية",
+      "ayahCount": 12
+    },
+    {
+      "number": 67,
+      "nameArabic": "الملك",
+      "revelation": "مكية",
+      "ayahCount": 30
+    },
+    {
+      "number": 68,
+      "nameArabic": "القلم",
+      "revelation": "مكية",
+      "ayahCount": 52
+    },
+    {
+      "number": 69,
+      "nameArabic": "الحاقة",
+      "revelation": "مكية",
+      "ayahCount": 52
+    },
+    {
+      "number": 70,
+      "nameArabic": "المعارج",
+      "revelation": "مكية",
+      "ayahCount": 44
+    },
+    {
+      "number": 71,
+      "nameArabic": "نوح",
+      "revelation": "مكية",
+      "ayahCount": 28
+    },
+    {
+      "number": 72,
+      "nameArabic": "الجن",
+      "revelation": "مكية",
+      "ayahCount": 28
+    },
+    {
+      "number": 73,
+      "nameArabic": "المزمل",
+      "revelation": "مكية",
+      "ayahCount": 20
+    },
+    {
+      "number": 74,
+      "nameArabic": "المدثر",
+      "revelation": "مكية",
+      "ayahCount": 56
+    },
+    {
+      "number": 75,
+      "nameArabic": "القيامة",
+      "revelation": "مكية",
+      "ayahCount": 40
+    },
+    {
+      "number": 76,
+      "nameArabic": "الإنسان",
+      "revelation": "مدنية",
+      "ayahCount": 31
+    },
+    {
+      "number": 77,
+      "nameArabic": "المرسلات",
+      "revelation": "مكية",
+      "ayahCount": 50
+    },
+    {
+      "number": 78,
+      "nameArabic": "النبأ",
+      "revelation": "مكية",
+      "ayahCount": 40
+    },
+    {
+      "number": 79,
+      "nameArabic": "النازعات",
+      "revelation": "مكية",
+      "ayahCount": 46
+    },
+    {
+      "number": 80,
+      "nameArabic": "عبس",
+      "revelation": "مكية",
+      "ayahCount": 42
+    },
+    {
+      "number": 81,
+      "nameArabic": "التكوير",
+      "revelation": "مكية",
+      "ayahCount": 29
+    },
+    {
+      "number": 82,
+      "nameArabic": "الانفطار",
+      "revelation": "مكية",
+      "ayahCount": 19
+    },
+    {
+      "number": 83,
+      "nameArabic": "المطففين",
+      "revelation": "مكية",
+      "ayahCount": 36
+    },
+    {
+      "number": 84,
+      "nameArabic": "الانشقاق",
+      "revelation": "مكية",
+      "ayahCount": 25
+    },
+    {
+      "number": 85,
+      "nameArabic": "البروج",
+      "revelation": "مكية",
+      "ayahCount": 22
+    },
+    {
+      "number": 86,
+      "nameArabic": "الطارق",
+      "revelation": "مكية",
+      "ayahCount": 17
+    },
+    {
+      "number": 87,
+      "nameArabic": "الأعلى",
+      "revelation": "مكية",
+      "ayahCount": 19
+    },
+    {
+      "number": 88,
+      "nameArabic": "الغاشية",
+      "revelation": "مكية",
+      "ayahCount": 26
+    },
+    {
+      "number": 89,
+      "nameArabic": "الفجر",
+      "revelation": "مكية",
+      "ayahCount": 30
+    },
+    {
+      "number": 90,
+      "nameArabic": "البلد",
+      "revelation": "مكية",
+      "ayahCount": 20
+    },
+    {
+      "number": 91,
+      "nameArabic": "الشمس",
+      "revelation": "مكية",
+      "ayahCount": 15
+    },
+    {
+      "number": 92,
+      "nameArabic": "الليل",
+      "revelation": "مكية",
+      "ayahCount": 21
+    },
+    {
+      "number": 93,
+      "nameArabic": "الضحى",
+      "revelation": "مكية",
+      "ayahCount": 11
+    },
+    {
+      "number": 94,
+      "nameArabic": "الشرح",
+      "revelation": "مكية",
+      "ayahCount": 8
+    },
+    {
+      "number": 95,
+      "nameArabic": "التين",
+      "revelation": "مكية",
+      "ayahCount": 8
+    },
+    {
+      "number": 96,
+      "nameArabic": "العلق",
+      "revelation": "مكية",
+      "ayahCount": 19
+    },
+    {
+      "number": 97,
+      "nameArabic": "القدر",
+      "revelation": "مكية",
+      "ayahCount": 5
+    },
+    {
+      "number": 98,
+      "nameArabic": "البينة",
+      "revelation": "مدنية",
+      "ayahCount": 8
+    },
+    {
+      "number": 99,
+      "nameArabic": "الزلزلة",
+      "revelation": "مدنية",
+      "ayahCount": 8
+    },
+    {
+      "number": 100,
+      "nameArabic": "العاديات",
+      "revelation": "مكية",
+      "ayahCount": 11
+    },
+    {
+      "number": 101,
+      "nameArabic": "القارعة",
+      "revelation": "مكية",
+      "ayahCount": 11
+    },
+    {
+      "number": 102,
+      "nameArabic": "التكاثر",
+      "revelation": "مكية",
+      "ayahCount": 8
+    },
+    {
+      "number": 103,
+      "nameArabic": "العصر",
+      "revelation": "مكية",
+      "ayahCount": 3
+    },
+    {
+      "number": 104,
+      "nameArabic": "الهمزة",
+      "revelation": "مكية",
+      "ayahCount": 9
+    },
+    {
+      "number": 105,
+      "nameArabic": "الفيل",
+      "revelation": "مكية",
+      "ayahCount": 5
+    },
+    {
+      "number": 106,
+      "nameArabic": "قريش",
+      "revelation": "مكية",
+      "ayahCount": 4
+    },
+    {
+      "number": 107,
+      "nameArabic": "الماعون",
+      "revelation": "مكية",
+      "ayahCount": 7
+    },
+    {
+      "number": 108,
+      "nameArabic": "الكوثر",
+      "revelation": "مكية",
+      "ayahCount": 3
+    },
+    {
+      "number": 109,
+      "nameArabic": "الكافرون",
+      "revelation": "مكية",
+      "ayahCount": 6
+    },
+    {
+      "number": 110,
+      "nameArabic": "النصر",
+      "revelation": "مدنية",
+      "ayahCount": 3
+    },
+    {
+      "number": 111,
+      "nameArabic": "المسد",
+      "revelation": "مكية",
+      "ayahCount": 5
+    },
+    {
+      "number": 112,
+      "nameArabic": "الإخلاص",
+      "revelation": "مكية",
+      "ayahCount": 4
+    },
+    {
+      "number": 113,
+      "nameArabic": "الفلق",
+      "revelation": "مكية",
+      "ayahCount": 5
+    },
+    {
+      "number": 114,
+      "nameArabic": "الناس",
+      "revelation": "مكية",
+      "ayahCount": 6
+    }
+  ]
+}
