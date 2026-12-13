@@ -6,7 +6,7 @@ import 'package:samee_ul_quran/main.dart';
 void main() {
   test('Tanzil Juz 1 asset has all 148 ayahs and its original notice', () async {
     final raw = await rootBundle.loadString('assets/quran/juz1_uthmani.txt');
-    final ayahs = raw.split('\\n').map((line) => line.trim())
+    final ayahs = raw.split('\n').map((line) => line.trim())
         .where((line) => line.isNotEmpty && !line.startsWith('#')).toList();
     expect(ayahs, hasLength(148));
     expect(ayahs.first, 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
