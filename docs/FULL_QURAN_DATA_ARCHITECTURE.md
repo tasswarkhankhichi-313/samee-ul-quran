@@ -143,11 +143,10 @@ The following sources are candidates for the full-Quran build. "Free" is not tre
 
 ### Audio — preferred free educational candidate, subject to terms
 
-**Islamic Network / alquran.cloud audio corpus**, mirrored as a manifest and release assets by **MohamedAbulgasem/Taqwa-data** — https://github.com/MohamedAbulgasem/Taqwa-data
-- Its manifest enumerates reciters and 114 surah audio bundles with byte sizes and SHA-256 hashes. It includes Mishary Alafasy and multiple other reciters.
-- The repository documents upstream Islamic Network terms as free, non-commercial redistribution for personal and educational use; audio copyright remains with the reciters/estates.
-- This appears compatible in principle with a genuinely free, non-commercial, charitable educational app, but verify the current upstream terms and exact reciter entries before bundling or mirroring. Preserve required credits and remove any recording if its rights holder requests removal.
-- Prefer optional streaming/individual-surah download. Do not package the entire audio corpus into the base APK: the manifest reports roughly 860 MB for the Alafasy corpus alone.
+**Islamic Network / alquran.cloud audio corpus**, mirrored by **MohamedAbulgasem/Taqwa-data** — https://github.com/MohamedAbulgasem/Taqwa-data
+- The live `manifest.json` fetched for this review currently lists only `ar.alafasy` (Mishary Rashid Alafasy), with 114 surah assets and a reported total of about 861 MB. Therefore this mirror does **not currently satisfy** the user's request for reciters other than Mishary; do not describe it as a multi-reciter source until its manifest actually lists other reciters.
+- The repository documents Islamic Network terms as free, non-commercial redistribution for personal and educational use; audio copyright remains with the reciters/estates. Re-check the current terms and each manifest entry before use.
+- Keep this as a possible technical reference for resumable surah downloads, hashes and audio packaging, not the selected non-Mishary reciter source at this stage.
 
 **Mushaf-Learning/quran-audio / EveryAyah** — https://github.com/Mushaf-Learning/quran-audio
 - Useful catalogue and URL mapping for 79+ reciters, including Al-Husary, Abdul Basit, Sudais, Saad Al-Ghamdi and others.
@@ -182,3 +181,19 @@ The following sources are candidates for the full-Quran build. "Free" is not tre
 6. Keep the current Quran Lab recitation-judging limitation unchanged: datasets and timestamps do not constitute a validated Tajweed judge.
 
 No external corpus has been copied into the app in this documentation-only update. This shortlist is a source review and implementation plan, not a claim of completed full-Quran integration.
+
+
+## Verified source correction and next gate (13 December 2026)
+
+A live inspection of the Taqwa-data `manifest.json` found only one current reciter entry: `ar.alafasy` (Mishary Rashid Alafasy). The earlier shortlist wording that implied this manifest already contains multiple non-Mishary reciters was too broad and is corrected above. Do not select or integrate this corpus for the requested alternative reciter until its live manifest lists the intended reciter.
+
+The latest QUA release page advertises 242 recitations and provides a release manifest/catalog with reciter metadata, coverage, quality labels and timing files. QUA timing data is licensed under QUA Dataset License 1.0: the feature using it must remain free to all users, and the timing data itself must be obtained from QUA release channels and must not be republished. Crucially, QUA does **not** relicense the underlying recitation audio; every audio recording still needs its own source-rights check. A QUA timing package may only be paired with the exact audio recording it identifies. Recitations marked "Known issues" must not be presented as error-free; inspect the release's issue notes and omit unsafe/problematic segments or choose a verified alternative.
+
+Accordingly, the implementation order is:
+1. Stage the Quran Core Dataset and retain its NOTICE/licence files; compare its Uthmani text and structure with the canonical Tanzil source before adoption.
+2. Inspect the latest QUA release catalog for non-Mishary reciters, full-surah coverage, riwayah and quality labels. Shortlist only entries with matching audio URLs and timing packages.
+3. For each shortlisted reciter, verify the original audio host's terms independently. If streaming/educational use is not clearly permitted, do not use that audio; seek permission or choose another reciter.
+4. Do not use Alafasy-specific word timings with another Qari. If the selected recording has no exact validated word timings, show ayah-level highlighting only.
+5. Only after these checks, import the first complete reciter's audio/timing mapping into a staging manifest and run full 114-surah coverage and playback tests.
+
+This correction is documentation only. No Quran text, audio, timing package, or recitation model has been imported into the Flutter app by this commit.
