@@ -132,10 +132,10 @@ The following sources are candidates for the full-Quran build. "Free" is not tre
 ### Arabic text and structure — primary candidate
 
 **Quran Core Dataset** — https://github.com/mjmirza/quran-dataset
-- README describes all 6,236 ayahs across 114 surahs, Uthmani text, and juz/hizb/manzil/ruku/page/sajda metadata.
-- Dataset's own schema/code is CC BY 4.0; the underlying Tanzil text and metadata retain Tanzil attribution/CC BY 3.0 requirements.
-- Candidate for import after checking the actual release files, NOTICE, hashes, counts, and comparison against the already-used Tanzil Juz 1 asset.
-- Do not replace the current Juz 1 asset until a complete full-corpus validation passes.
+- README describes 6,236 ayahs across 114 surahs, Uthmani text, word splits and juz/hizb/manzil/ruku/page/sajda metadata; the published JSON is about 19.5 MB.
+- Important live-license correction: the repository's current `main` LICENSE now identifies OpenRoots Agent License 2.3 (effective 2026-08-27), not CC BY 4.0. Its own LICENSE says earlier releases retain their earlier terms, but the current branch must not be treated as CC BY 4.0. Do not import the current `main` dataset into the app until the exact release/commit's governing licence has been legally reviewed and approved.
+- The NOTICE identifies Tanzil Uthmani text and Tanzil structural metadata under CC BY 3.0. This does not override the repository's separate current licence for its own schema, code and derived structure.
+- Safer production baseline: obtain canonical text and metadata directly from Tanzil under its published terms; use Quran Core only as a validation/reference candidate unless a clearly permitted pinned release is confirmed.
 
 **Mushaf-Learning/quran-text** — https://github.com/Mushaf-Learning/quran-text
 - Candidate mirror for Uthmani/Simple text, translations and structural metadata.
@@ -155,6 +155,7 @@ The following sources are candidates for the full-Quran build. "Free" is not tre
 ### Word-level timings — candidate
 
 **Qur'anic Universal Audio (QUA)** — https://github.com/QUD-Technologies/quranic-universal-audio
+- Latest release checked 13 December 2026: v5.2.0, titled 317 Recitations, published 12 December 2026. It publishes a release manifest and catalogue, with reciter names, riwayah, style, coverage, quality labels, audio-source metadata and paired timing data.
 - Provides verse/word/letter alignment data and audio catalogues.
 - Its QUA Dataset License 1.0 requires the relevant app feature to remain free to every user, prohibits selling/gating/rationing the feature, and prohibits republishing the raw or converted dataset. That is broadly aligned with this project's no-ads/no-paid-tier commitment.
 - Obtain timing data only through QUA's official release channels. The recitation recordings themselves remain owned by their respective rights holders and are not relicensed by QUA.
@@ -197,3 +198,19 @@ Accordingly, the implementation order is:
 5. Only after these checks, import the first complete reciter's audio/timing mapping into a staging manifest and run full 114-surah coverage and playback tests.
 
 This correction is documentation only. No Quran text, audio, timing package, or recitation model has been imported into the Flutter app by this commit.
+
+
+## Live source audit correction (13 December 2026)
+
+The current GitHub `main` branch of Quran Core Dataset was inspected directly. Its README describes the full 114-surah / 6,236-ayah Uthmani dataset and six validation layers, but its current LICENSE file is OpenRoots Agent License 2.3 (effective 2026-08-27), not CC BY 4.0. The repository says earlier releases retain their earlier terms. Therefore the project must not copy the current branch's JSON into the app under an assumed CC BY 4.0 licence. The Tanzil source text and metadata have their own CC BY 3.0 attribution requirements; this does not automatically relicense Quran Core's original schema, derived structure or code. The production text path is consequently set to direct Tanzil sourcing, with Quran Core used only as a cross-check until a pinned release licence is approved.
+
+The latest QUA GitHub release endpoint reports **v5.2.0 — 317 Recitations**, published 12 December 2026. Its release assets include `manifest.json`, `catalog.json`, and individual timing-package ZIPs. The release terms apply to QUA timing/catalog data: the app feature using that data must be free to every user, without paywall, paid tier or rationing; ads must not interrupt or block recitation; the data may not be sold or republished; credit QUD Technologies - Quranic Universal Audio. The terms explicitly do not cover the recitation audio or Quran text files. The original audio rights must be checked separately.
+
+Potential non-Mishary candidates visible in the prior v5.1 release listing included Saad Al-Ghamdi, Abdulbasit Abdulsamad, Abdulrahman Al-Sudais and Mahmoud Khalil Al-Husary, with differing styles/channels. The v5.2.0 catalogue must be inspected before selecting one. Do not assume that a QUA timing ZIP grants permission to redistribute its source recording. Prefer a complete Hafs 'an Asim Murattal recitation with full 6,236-ayah coverage and a clearly permitted source; treat Mujawwad and partial-coverage recordings as separate choices, not interchangeable substitutes.
+
+### Staging decision
+
+- **Text:** direct Tanzil Uthmani + Tanzil metadata, with licence notice and checksum; Quran Core only as an independent comparison until its current licence is cleared.
+- **Audio/timings:** inspect QUA v5.2.0 catalogue and manifest; shortlist non-Mishary full-coverage reciters, then verify each upstream audio host's terms independently.
+- **No false synchronization:** use QUA word timestamps only with the exact paired recording and its exact asset/version. If no matching validated timing is available, highlight the ayah only.
+- **No production import yet:** this audit is not a claim that the full Quran text, recordings or timing files have been added to the Flutter assets.
