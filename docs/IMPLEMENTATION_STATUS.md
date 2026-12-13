@@ -1,10 +1,10 @@
 # SAMEE-UL-QURAN — Implementation Status
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-13
 
 ## Product commitments
 - Free charitable app: no ads, subscriptions, premium tier or sale of access.
-- First pilot: supervised Juz 1 testing in a madrasa.
+- Final Quran coverage: all 114 surahs, 6,236 ayahs and 30 juz. A smaller supervised pilot may be used only as a staged test, not as the product's final scope.
 - Urdu-first interface; Quran text must come from a verified, properly licensed source.
 - Automatic feedback is educational assistance, never a religious ruling or replacement for a qualified teacher.
 - Do not retain learner audio by default. Explain Quran Lab's own optional recording-sharing sheet and its always-on anonymous usage/error analytics in the privacy notice.
@@ -22,6 +22,7 @@ Last reviewed: 2026-12-11
 - Display of the model's decoded output only.
 - Native Juz 1 study view with Al-Fatihah (7 ayahs) and Al-Baqarah (141 ayahs) selectors; selected ayah is reported to Quran Lab with `session.reportRecited` for its documented usage statistics (not as an assessment).
 - Verbatim Tanzil Project Uthmani 1.1 Juz 1 text asset (148 ayahs), with original copyright/license notice retained, source attribution displayed in the recitation view, and an automated coverage/license test. The selected surah/ayah now displays its corresponding text from this asset.
+- Added a reproducible official Tanzil source downloader (`tools/download_tanzil_sources.py`) that stages the complete Uthmani XML and structural metadata without editing the downloaded text, checks 114 surahs / 6,236 ayahs / 114 metadata records, and records SHA-256 hashes.
 - Live phonetic token trace from `chunk.decoded.tokens`, with settled versus tentative token styling and per-token time/confidence available on tap/hover; this is sound-unit tracing, not Arabic word alignment.
 - Learner-controlled practice completion tracking for the seven Al-Fatihah ayahs; it records practice completion only and does not claim memorization correctness.
 - Listening sessions request model heads and retain the final decoded output returned by `session.finish()`; Stop and auto-silence share the same finish result.
@@ -37,7 +38,8 @@ Last reviewed: 2026-12-11
 ## Not yet implemented or verified
 - The app-owned calibrated audio-to-reference judge is not implemented. The backend text comparator is only a development test utility and is not connected to microphone audio or learner feedback. Quran Lab's SDK exposes calibration metadata and phonetic reference records but does not itself align or compare them with learner audio. Reference-pack conformance vectors are not a substitute for judge validation.
 - Streaming chunk heads and final take output are available from the SDK, but no validated scoring engine is connected. The app detects missing calibration/reference and reports it rather than inventing data.
-- Licensed reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
+- Full Quran text import is not yet completed: the new Tanzil download script is committed but has not been run in a developer environment; the app still loads only the 148-ayah Juz 1 asset.
+- Licensed non-Mishary reciter audio and exact word/phrase/ayah alignment have not been supplied or integrated.
 - The current token trace is phonetic output only; it is not yet aligned to the displayed Arabic words, so word-by-word highlighting remains disabled.
 - Immediate mid-ayah correction remains disabled until the exact streaming judge, calibration/reference data and published vectors are implemented and independently validated.
 - GitHub Actions build is running for the latest commit; success is not yet confirmed.
@@ -88,3 +90,9 @@ flutter run --dart-define-from-file=quranlab.json
 ```
 
 For Android release, use the same key file at build time and never put the key in source control.
+
+
+## Full Quran source ingestion status
+- Official Tanzil source download automation committed on `feature/full-quran-content-architecture`.
+- Before use, run the script locally, inspect `data/raw/tanzil/SOURCE_MANIFEST.json`, verify source files and retain the Tanzil notice.
+- Do not claim full Quran is available in the app until the downloaded corpus is validated and the Flutter data loader/UI are migrated and tested.
