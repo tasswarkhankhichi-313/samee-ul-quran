@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:quranlab_tajweedformer/quranlab_tajweedformer.dart';
 
 const _background = Color(0xFF071F22);
@@ -251,16 +252,6 @@ class FeaturePlaceholderPage extends StatelessWidget {
   }
 }
 
-const List<String> _fatihaAyahs = [
-  'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
-  'اَلْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ',
-  'الرَّحْمٰنِ الرَّحِيْمِ',
-  'مٰلِكِ يَوْمِ الدِّيْنِ',
-  'اِيَّاكَ نَعْبُدُ وَاِيَّاكَ نَسْتَعِيْنُ',
-  'اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ',
-  'صِرَاطَ الَّذِيْنَ اَنْعَمْتَ عَلَيْهِمْ ۙ غَيْرِ الْمَغْضُوْبِ عَلَيْهِمْ وَلَا الضَّآلِّيْنَ',
-];
-
 class ListeningHomePage extends StatefulWidget {
   const ListeningHomePage({super.key});
 
@@ -279,6 +270,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _finishRequested = false;
   TajweedHeads? _completedHeads;
   bool _referenceReady = false;
+  List<String> _juzOneAyahs = const [];
+  bool _quranTextLoading = true;
+  String? _quranTextError;
   String _heard = '';
   TajweedDecoded? _liveDecoded;
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
@@ -288,6 +282,35 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   int _selectedAyah = 1;
   final Set<String> _practiceCompletedAyahs = <String>{};
   String get _selectedPracticeKey => '$_selectedSurah:$_selectedAyah';
+  @override
+  void initState() {
+    super.initState();
+    _loadJuzOneText();
+  }
+
+  Future<void> _loadJuzOneText() async {
+    try {
+      final raw = await rootBundle.loadString('assets/quran/juz1_uthmani.txt');
+      final ayahs = raw.split('\n').map((line) => line.trim())
+          .where((line) => line.isNotEmpty && !line.startsWith('#')).toList(growable: false);
+      if (ayahs.length != 148) {
+        throw FormatException('Expected 148 Juz 1 ayahs, found ${ayahs.length}.');
+      }
+      if (!mounted) return;
+      setState(() { _juzOneAyahs = ayahs; _quranTextLoading = false; _quranTextError = null; });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { _quranTextLoading = false; _quranTextError = error.toString(); });
+    }
+  }
+
+  String? get _selectedAyahText {
+    if (_juzOneAyahs.length != 148) return null;
+    final index = _selectedSurah == 1 ? _selectedAyah - 1 : 7 + _selectedAyah - 1;
+    if (index < 0 || index >= _juzOneAyahs.length) return null;
+    return _juzOneAyahs[index];
+  }
+
   int get _selectedSurahAyahCount => _selectedSurah == 1 ? 7 : 141;
 
   Future<TajweedClient> _getClient() async {
@@ -656,23 +679,21 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       Text(_selectedSurah == 1 ? 'سورۃ الفاتحہ' : 'سورۃ البقرہ',
                         style: const TextStyle(color: _gold, fontSize: 14)),
                       const SizedBox(height: 12),
-                      if (_selectedSurah == 1)
-                        Text(
-                        _fatihaAyahs[_selectedAyah - 1],
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: Colors.white, fontSize: 27,
-                          height: 2.0, fontWeight: FontWeight.w600),
-                      ),
-                      if (_selectedSurah == 2)
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 18),
-                          child: Text(
-                            'سورۃ البقرہ کی آیت کا مستند عربی متن اگلے ڈیٹا مرحلے میں شامل کیا جائے گا۔ فی الحال اس آیت کا صوتی سیشن اور حوالہ منتخب ہے؛ یہاں کوئی غیر مصدقہ متن نہیں دکھایا جا رہا۔',
+                      if (_quranTextLoading)
+                        const Padding(padding: EdgeInsets.all(18), child: CircularProgressIndicator(color: _teal))
+                      else if (_selectedAyahText != null)
+                        SelectableText(
+                          _selectedAyahText!,
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.rtl,
+                          style: const TextStyle(color: Colors.white, fontSize: 27, height: 2.0, fontWeight: FontWeight.w600),
+                        )
+                      else
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Text('قرآنی متن لوڈ نہیں ہو سکا: ${_quranTextError ?? 'متن دستیاب نہیں'}',
                             textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: TextStyle(color: _teal, fontSize: 14, height: 1.8),
-                          ),
+                            style: const TextStyle(color: Colors.orangeAccent, fontSize: 13)),
                         ),
                       const SizedBox(height: 12),
                       if (_selectedSurah == 1) Wrap(
