@@ -556,25 +556,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     final progress = ayahCount == 0 ? 0.0 : _selectedAyah / ayahCount;
     return Scaffold(
       backgroundColor: const Color(0xFF032C2B),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF032C2B),
-        elevation: 0,
-        centerTitle: true,
-        title: const Text('سمیع القرآن', style: TextStyle(
-          color: _gold, fontWeight: FontWeight.bold, fontSize: 21)),
-        leading: IconButton(
-          tooltip: 'واپس',
-          onPressed: () => Navigator.of(context).maybePop(),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _gold),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'ہوم',
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.home_rounded, color: _gold),
-          ),
-        ],
-      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
