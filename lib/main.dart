@@ -824,7 +824,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     Text(
                       _selectedAyahText == null
                         ? 'قرآنی آیت دستیاب ہونے پر یہاں منتخب لفظ دکھایا جائے گا۔'
-                        : 'موجودہ منتخب لفظ: ${_selectedAyahText!.trim().split(RegExp(r'\\s+'))[_selectedWordIndex.clamp(0, _selectedAyahText!.trim().split(RegExp(r'\\s+')).length - 1)]}',
+                        : 'موجودہ منتخب لفظ: ${_selectedAyahText!.trim().split(RegExp(r'\\s+'))[_selectedWordIndex.clamp(0, _selectedAyahText!.trim().split(RegExp(r'\\s+')).length - 1).toInt()]}',
                       textAlign: TextAlign.right,
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.9)),
