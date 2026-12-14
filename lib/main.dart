@@ -349,6 +349,12 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
   String? get _selectedAyahText => _quranAyahs[_selectedSurah]?[_selectedAyah];
 
+  List<String> get _selectedAyahWords {
+    final text = _selectedAyahText?.trim();
+    if (text == null || text.isEmpty) return const <String>[];
+    return text.split(RegExp(r'\\s+'));
+  }
+
   int get _selectedSurahAyahCount {
     if (_selectedSurah < 1 || _selectedSurah > _surahs.length) return 0;
     return _surahs[_selectedSurah - 1]['ayahCount'] as int;
@@ -452,7 +458,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       // The calibrated feedback engine needs whole-take heads. These are
       // collected for the completed ayah only; chunk heads are not scored.
       const options = TajweedSessionOptions(
-        endOnSilenceMs: 1500,
+        endOnSilenceMs: 4000,
         heads: [
           'log_probs',
           'inter1_log_probs',
@@ -738,7 +744,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   const SizedBox(width: 10),
                   Expanded(child: OutlinedButton.icon(
                     onPressed: _selectedAyahText != null &&
-                      _selectedWordIndex < _selectedAyahText!.trim().split(RegExp(r'\\s+')).length - 1
+                      _selectedWordIndex < _selectedAyahWords.length - 1
                       ? () => setState(() => _selectedWordIndex++)
                       : null,
                     icon: const Icon(Icons.chevron_left_rounded),
@@ -752,7 +758,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 const SizedBox(height: 9),
                 Text(
                   _selectedAyahText == null ? '' :
-                    'منتخب لفظ: ${_selectedWordIndex + 1} / ${_selectedAyahText!.trim().split(RegExp(r'\\s+')).length}',
+                    'منتخب لفظ: ${_selectedWordIndex + 1} / ${_selectedAyahWords.length}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: _teal, fontSize: 12),
                 ),
@@ -817,19 +823,19 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 const SizedBox(height: 14),
                 _ornatePanel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Text('براہِ راست صوتی نتیجہ (Live Feedback)',
+                    const Text('تلاوت کی رہنمائی',
                       textAlign: TextAlign.right,
                       style: TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
                     const Divider(color: _gold, height: 18),
                     Text(
                       _selectedAyahText == null
                         ? 'قرآنی آیت دستیاب ہونے پر یہاں منتخب لفظ دکھایا جائے گا۔'
-                        : 'موجودہ منتخب لفظ: ${_selectedAyahText!.trim().split(RegExp(r'\\s+'))[_selectedWordIndex.clamp(0, _selectedAyahText!.trim().split(RegExp(r'\\s+')).length - 1).toInt()]}',
+                        : 'موجودہ منتخب لفظ: ${_selectedAyahWords[_selectedWordIndex.clamp(0, _selectedAyahWords.length - 1).toInt()]}',
                       textAlign: TextAlign.right,
                       textDirection: TextDirection.rtl,
                       style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.9)),
                     const SizedBox(height: 8),
-                    const Text('صوتی ماڈل کا خام متن یہاں نہیں دکھایا جائے گا، کیونکہ یہ ابھی عربی الفاظ کے ساتھ قابلِ اعتماد طور پر ہم آہنگ نہیں۔ خودکار غلطی کی نشاندہی اور آواز کے ساتھ لفظی ہائی لائٹنگ مستند عربی الائنمنٹ انجن شامل ہونے کے بعد فعال ہوگی۔',
+                    const Text('صوتی ماڈل کا خام متن یہاں نہیں دکھایا جائے گا، کیونکہ یہ ابھی عربی الفاظ کے ساتھ قابلِ اعتماد طور پر ہم آہنگ نہیں۔ فی الحال یہ منتخب لفظ کی دستی رہنمائی ہے۔ خودکار غلطی پکڑنے اور تلاوت کے ساتھ لفظ کو آگے بڑھانے کا فیچر ابھی فعال نہیں؛ اس کے لیے آیت کے مستند صوتی یونٹس اور ٹیسٹ شدہ الائنمنٹ درکار ہے۔',
                       textAlign: TextAlign.right,
                       style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.6)),
                     if (_error != null) ...[
