@@ -722,7 +722,41 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 9),
+                    const SizedBox(height: 10),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(
+                    onPressed: _selectedWordIndex > 0
+                      ? () => setState(() => _selectedWordIndex--)
+                      : null,
+                    icon: const Icon(Icons.chevron_right_rounded),
+                    label: const Text('پچھلا لفظ'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _gold,
+                      side: const BorderSide(color: _gold),
+                    ),
+                  )),
+                  const SizedBox(width: 10),
+                  Expanded(child: OutlinedButton.icon(
+                    onPressed: _selectedAyahText != null &&
+                      _selectedWordIndex < _selectedAyahText!.trim().split(RegExp(r'\\s+')).length - 1
+                      ? () => setState(() => _selectedWordIndex++)
+                      : null,
+                    icon: const Icon(Icons.chevron_left_rounded),
+                    label: const Text('اگلا لفظ'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _gold,
+                      side: const BorderSide(color: _gold),
+                    ),
+                  )),
+                ]),
+                const SizedBox(height: 9),
+                Text(
+                  _selectedAyahText == null ? '' :
+                    'منتخب لفظ: ${_selectedWordIndex + 1} / ${_selectedAyahText!.trim().split(RegExp(r'\\s+')).length}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _teal, fontSize: 12),
+                ),
+                const SizedBox(height: 9),
                     const Text('قرآنی متن: Tanzil Project — Uthmani 1.1 | CC BY 3.0 | tanzil.net',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: _teal, fontSize: 9)),
@@ -787,16 +821,15 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       textAlign: TextAlign.right,
                       style: TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
                     const Divider(color: _gold, height: 18),
-                    if (_heard.isEmpty)
-                      const Text('تلاوت کے بعد موصول ہونے والا صوتی متن یہاں دکھایا جائے گا۔',
-                        textAlign: TextAlign.right,
-                        style: TextStyle(color: Colors.white70, fontSize: 14, height: 1.8))
-                    else ...[
-                      Text(_heard, textAlign: TextAlign.right, textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.8)),
-                    ],
+                    Text(
+                      _selectedAyahText == null
+                        ? 'قرآنی آیت دستیاب ہونے پر یہاں منتخب لفظ دکھایا جائے گا۔'
+                        : 'موجودہ منتخب لفظ: ${_selectedAyahText!.trim().split(RegExp(r'\\s+'))[_selectedWordIndex.clamp(0, _selectedAyahText!.trim().split(RegExp(r'\\s+')).length - 1)]}',
+                      textAlign: TextAlign.right,
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.9)),
                     const SizedBox(height: 8),
-                    const Text('نوٹ: یہ صوتی شناخت ہے؛ ابھی اسے تجوید کی تصدیق، درستگی کے فیصد یا مستند غلطی کی رپورٹ نہ سمجھیں۔',
+                    const Text('صوتی ماڈل کا خام متن یہاں نہیں دکھایا جائے گا، کیونکہ یہ ابھی عربی الفاظ کے ساتھ قابلِ اعتماد طور پر ہم آہنگ نہیں۔ خودکار غلطی کی نشاندہی اور آواز کے ساتھ لفظی ہائی لائٹنگ مستند عربی الائنمنٹ انجن شامل ہونے کے بعد فعال ہوگی۔',
                       textAlign: TextAlign.right,
                       style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.6)),
                     if (_error != null) ...[
