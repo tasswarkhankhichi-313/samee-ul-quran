@@ -614,7 +614,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       if (value == null) return;
                       setState(() {
                         _selectedSurah = value; _selectedAyah = 1;
-                        _heard = ''; _liveDecoded = null;
+                        _heard = '';
                       });
                     },
                   )),
@@ -625,7 +625,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       DropdownMenuItem(value: i + 1, child: Text('آیت ${i + 1}'))),
                     onChanged: _listening || busy ? null : (value) {
                       if (value == null) return;
-                      setState(() { _selectedAyah = value; _heard = ''; _liveDecoded = null; });
+                      setState(() { _selectedAyah = value; _heard = ''; });
                     },
                   )),
                 ]),
@@ -665,7 +665,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                           InkWell(
                             borderRadius: BorderRadius.circular(24),
                             onTap: _listening || busy ? null : () => setState(() {
-                              _selectedAyah = n; _heard = ''; _liveDecoded = null;
+                              _selectedAyah = n; _heard = '';
                             }),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
