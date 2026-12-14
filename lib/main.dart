@@ -276,7 +276,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _quranTextLoading = true;
   String? _quranTextError;
   String _heard = '';
-  TajweedDecoded? _liveDecoded;
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
   String? _error;
@@ -441,7 +440,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       _loading = true;
       _error = null;
       _heard = '';
-      _liveDecoded = null;
       _status = 'ماڈل تیار کیا جا رہا ہے…';
     });
 
@@ -492,7 +490,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         if (!mounted) return;
         setState(() {
           _heard = chunk.decoded.text;
-          _liveDecoded = chunk.decoded;
         });
       }
 
@@ -506,7 +503,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       setState(() {
         _listening = false;
         _heard = finalDecoded.text;
-        _liveDecoded = finalDecoded;
         _status = _referenceReady
             ? 'آیت کا مکمل ٹیک موصول ہوا۔ حوالہ موجود ہے، مگر مستند اسکورنگ انجن ابھی شامل نہیں؛ غلطی کا خودکار فیصلہ بند ہے۔'
             : 'آیت کا مکمل ٹیک موصول ہوا۔ قرآنی حوالہ دستیاب نہیں؛ صرف سنی گئی آواز دکھائی جا رہی ہے۔';
@@ -898,36 +894,6 @@ Widget _miniAction(String label, IconData icon, VoidCallback onTap) =>
     ]),
   );
 
-class _SoundTokenChip extends StatelessWidget {
-  const _SoundTokenChip({
-    required this.label,
-    required this.settled,
-  });
-
-  final String label;
-  final bool settled;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = settled ? _teal : _gold;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: settled ? .16 : .07),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: .75)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: settled ? const Color(0xFFE5FFF8) : Colors.white60,
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
 
 class _LiveSoundWave extends StatefulWidget {
   const _LiveSoundWave({required this.active});
