@@ -281,6 +281,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   String? _error;
   int _selectedSurah = 1;
   int _selectedAyah = 1;
+  int _selectedWordIndex = 0;
   final Set<String> _practiceCompletedAyahs = <String>{};
   String get _selectedPracticeKey => '$_selectedSurah:$_selectedAyah';
   @override
@@ -579,28 +580,52 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
           children: [
             Container(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF07524B), Color(0xFF032C2B), Color(0xFF061F25)],
+                  colors: [Color(0xFF08776A), Color(0xFF06423F), Color(0xFF032522)],
                   begin: Alignment.topCenter, end: Alignment.bottomCenter),
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(color: _gold, width: 1.5),
-                boxShadow: [BoxShadow(color: _teal.withValues(alpha: .18), blurRadius: 18)],
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(104), bottom: Radius.circular(24)),
+                border: Border.all(color: _gold, width: 2),
+                boxShadow: [BoxShadow(color: _teal.withValues(alpha: .28), blurRadius: 22)],
               ),
               child: Column(children: [
-                const Icon(Icons.menu_book_rounded, color: _gold, size: 42),
-                const SizedBox(height: 3),
+                Row(children: [
+                  IconButton(
+                    tooltip: 'واپس',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_ios_new_rounded, color: _gold)),
+                  const Spacer(),
+                  const Icon(Icons.nightlight_round, color: _gold, size: 24),
+                  const SizedBox(width: 9),
+                  const Icon(Icons.menu_book_rounded, color: Colors.white, size: 48),
+                  const SizedBox(width: 9),
+                  const Icon(Icons.nightlight_round, color: _gold, size: 24),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'ہوم',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.home_rounded, color: _gold)),
+                ]),
                 const Text('سمیع القرآن', textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 27,
+                  style: TextStyle(color: Colors.white, fontSize: 29,
                     fontWeight: FontWeight.bold, height: 1.3)),
                 const Text('SAMEE-UL-QURAN', style: TextStyle(
                   color: _gold, fontSize: 12, letterSpacing: 2, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 5),
-                const Text('قرآن سنیں، سیکھیں اور حفظ میں معاونت پائیں',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFFE8F6E9), fontSize: 13)),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: _gold, width: 1.4),
+                    color: const Color(0xFF07524B)),
+                  child: const Text('قرآن سنیں، سیکھیں اور حفظ میں معاونت پائیں',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Color(0xFFFFF1C2), fontSize: 13,
+                      fontWeight: FontWeight.w600)),
+                ),
+                const SizedBox(height: 14),
                 Row(children: [
                   Expanded(child: _selectorDropdown<int>(
                     value: _selectedSurah,
@@ -613,7 +638,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     onChanged: _listening || busy ? null : (value) {
                       if (value == null) return;
                       setState(() {
-                        _selectedSurah = value; _selectedAyah = 1;
+                        _selectedSurah = value; _selectedAyah = 1; _selectedWordIndex = 0;
                         _heard = '';
                       });
                     },
@@ -625,7 +650,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       DropdownMenuItem(value: i + 1, child: Text('آیت ${i + 1}'))),
                     onChanged: _listening || busy ? null : (value) {
                       if (value == null) return;
-                      setState(() { _selectedAyah = value; _heard = ''; });
+                      setState(() { _selectedAyah = value; _selectedWordIndex = 0; _heard = ''; });
                     },
                   )),
                 ]),
@@ -650,10 +675,43 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       const Padding(padding: EdgeInsets.all(22),
                         child: CircularProgressIndicator(color: _teal))
                     else if (_selectedAyahText != null)
-                      SelectableText(_selectedAyahText!,
-                        textAlign: TextAlign.center, textDirection: TextDirection.rtl,
-                        style: const TextStyle(color: Colors.white, fontSize: 31,
-                          height: 2.0, fontWeight: FontWeight.w600))
+                      Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 5,
+                          runSpacing: 9,
+                          children: [
+                            for (final entry in _selectedAyahText!.split(' ').asMap().entries)
+                              InkWell(
+                                borderRadius: BorderRadius.circular(13),
+                                onTap: () => setState(() => _selectedWordIndex = entry.key),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 180),
+                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: _selectedWordIndex == entry.key
+                                      ? const Color(0xFF087D69).withValues(alpha: .34)
+                                      : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(13),
+                                    border: _selectedWordIndex == entry.key
+                                      ? Border.all(color: _teal, width: 1.5)
+                                      : Border.all(color: Colors.transparent),
+                                    boxShadow: _selectedWordIndex == entry.key
+                                      ? [BoxShadow(color: _teal.withValues(alpha: .35), blurRadius: 13)]
+                                      : const [],
+                                  ),
+                                  child: Text(entry.value,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 29,
+                                      height: 1.7,
+                                      fontWeight: FontWeight.w600)),
+                                ),
+                              ),
+                          ],
+                        ),
+                      )
                     else
                       Text('قرآنی متن دستیاب نہیں: ${_quranTextError ?? ''}',
                         textAlign: TextAlign.center,
@@ -665,7 +723,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                           InkWell(
                             borderRadius: BorderRadius.circular(24),
                             onTap: _listening || busy ? null : () => setState(() {
-                              _selectedAyah = n; _heard = '';
+                              _selectedAyah = n; _selectedWordIndex = 0; _heard = '';
                             }),
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
@@ -711,10 +769,17 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                           color: _gold, size: 38),
                       ),
                     ])),
-                    const SizedBox(height: 5),
-                    Text(_listening ? '● تلاوت سنی جا رہی ہے' :
-                      (_heard.isNotEmpty ? 'تلاوت موصول ہو گئی' : 'مائیکروفون سے تلاوت شروع کریں'),
-                      style: const TextStyle(color: _teal, fontSize: 13)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF032C2B),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: _teal, width: 1.3)),
+                      child: Text(_listening ? '● تلاوت جاری ہے' :
+                        (_heard.isNotEmpty ? 'تلاوت موصول ہو گئی' : 'مائیکروفون سے تلاوت شروع کریں'),
+                        style: const TextStyle(color: Colors.white, fontSize: 13)),
+                    ),
                   ]),
                 ),
                 const SizedBox(height: 12),
