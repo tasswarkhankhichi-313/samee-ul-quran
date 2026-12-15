@@ -1092,21 +1092,58 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 const SizedBox(height: 14),
                 _ornatePanel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Text('تلاوت کی رہنمائی',
-                      textAlign: TextAlign.right,
-                      style: TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Row(children: [
+                      const Expanded(child: Text('براہِ راست تجزیہ (Live Feedback)',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.bold))),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0A5148),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: _gold.withValues(alpha: .7))),
+                        child: Text(_listening ? 'سن رہا ہے' : (_heard.isNotEmpty ? 'آواز موصول' : 'تیار'),
+                          style: const TextStyle(color: Colors.white, fontSize: 11)),
+                      ),
+                    ]),
                     const Divider(color: _gold, height: 18),
+                    Row(children: [
+                      Container(
+                        width: 92, height: 92,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF073D35),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: _gold, width: 1.5),
+                          boxShadow: [BoxShadow(color: _teal.withValues(alpha: .18), blurRadius: 12)]),
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          const Icon(Icons.verified_user_outlined, color: _teal, size: 27),
+                          const SizedBox(height: 5),
+                          Text(_heard.isNotEmpty ? 'موصول' : 'زیرِ سماعت',
+                            style: const TextStyle(color: Colors.white, fontSize: 11)),
+                        ]),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                        _feedbackLine('مائیکروفون', _listening ? 'تلاوت سن رہا ہے' : (_heard.isNotEmpty ? 'ریکارڈنگ موصول ہوئی' : 'ابھی شروع نہیں ہوئی'),
+                          _listening || _heard.isNotEmpty),
+                        const SizedBox(height: 8),
+                        _feedbackLine('قرآنی متن', _selectedAyahText == null ? 'متن دستیاب نہیں' : 'منتخب آیت لوڈ ہے',
+                          _selectedAyahText != null),
+                        const SizedBox(height: 8),
+                        _feedbackLine('تجوید کی جانچ', 'خودکار تصدیق ابھی فعال نہیں',
+                          false, warning: true),
+                      ])),
+                    ]),
+                    const SizedBox(height: 10),
                     Text(
-                      _selectedAyahText == null
-                        ? 'قرآنی آیت دستیاب ہونے پر یہاں منتخب لفظ دکھایا جائے گا۔'
-                        : 'موجودہ منتخب لفظ: ${_selectedAyahWords[_selectedWordIndex.clamp(0, _selectedAyahWords.length - 1).toInt()]}',
-                      textAlign: TextAlign.right,
+                      _selectedAyahText == null ? 'آیت منتخب کریں۔' :
+                        'منتخب لفظ: ${_selectedAyahWords[_selectedWordIndex.clamp(0, _selectedAyahWords.length - 1).toInt()]}',
                       textDirection: TextDirection.rtl,
-                      style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.9)),
-                    const SizedBox(height: 8),
-                    const Text('صوتی ماڈل کا خام متن یہاں نہیں دکھایا جائے گا، کیونکہ یہ ابھی عربی الفاظ کے ساتھ قابلِ اعتماد طور پر ہم آہنگ نہیں۔ فی الحال یہ منتخب لفظ کی دستی رہنمائی ہے۔ خودکار غلطی پکڑنے اور تلاوت کے ساتھ لفظ کو آگے بڑھانے کا فیچر ابھی فعال نہیں؛ اس کے لیے آیت کے مستند صوتی یونٹس اور ٹیسٹ شدہ الائنمنٹ درکار ہے۔',
                       textAlign: TextAlign.right,
-                      style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.6)),
+                      style: const TextStyle(color: Color(0xFFFFE7A0), fontSize: 19, height: 1.7)),
+                    const Text('لفظ کی ہائی لائٹ فی الحال دستی انتخاب ہے؛ خودکار لفظی مطابقت اور تجوید اسکورنگ شامل ہونے کے بعد ہی درستگی کا نتیجہ دکھایا جائے گا۔',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: Colors.white60, fontSize: 10, height: 1.5)),
                     if (_error != null) ...[
                       const SizedBox(height: 8),
                       Text(_error!, textAlign: TextAlign.right,
@@ -1198,6 +1235,20 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
 }
 
+
+Widget _feedbackLine(String title, String detail, bool ok, {bool warning = false}) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Icon(warning ? Icons.info_rounded : (ok ? Icons.check_circle : Icons.radio_button_unchecked),
+      color: warning ? Colors.amber : (ok ? Colors.greenAccent : Colors.white38), size: 17),
+    const SizedBox(width: 6),
+    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+      Text(title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+      Text(detail, textAlign: TextAlign.right,
+        style: TextStyle(color: warning ? Colors.amber : Colors.white70, fontSize: 10)),
+    ])),
+  ],
+);
 
 Widget _ornatePanel({required Widget child}) => Container(
   padding: const EdgeInsets.all(13),
