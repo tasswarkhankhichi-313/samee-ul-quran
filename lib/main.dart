@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quranlab_tajweedformer/quranlab_tajweedformer.dart';
 
 const _background = Color(0xFF071F22);
@@ -553,10 +554,63 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   int _selectedWordIndex = 0;
   final Set<String> _practiceCompletedAyahs = <String>{};
   String get _selectedPracticeKey => '$_selectedSurah:$_selectedAyah';
+  int get _currentSurahCompletedCount => _practiceCompletedAyahs
+      .where((key) => key.startsWith('$_selectedSurah:')).length;
+
+  Future<void> _loadPracticeProgress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList('completed_quran_ayahs_v1') ?? const <String>[];
+      final surah = prefs.getInt('last_practice_surah_v1') ?? 1;
+      final ayah = prefs.getInt('last_practice_ayah_v1') ?? 1;
+      if (!mounted) return;
+      setState(() {
+        _practiceCompletedAyahs
+          ..clear()
+          ..addAll(saved);
+        if (surah >= 1 && surah <= 114) {
+          _selectedSurah = surah;
+          final count = _surahs.isNotEmpty
+              ? (_surahs[surah - 1]['ayahCount'] as int)
+              : 1;
+          _selectedAyah = ayah.clamp(1, count);
+        }
+      });
+    } catch (_) {
+      // Keep practice available if local storage cannot be read.
+    }
+  }
+
+  Future<void> _savePracticeProgress() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        'completed_quran_ayahs_v1',
+        _practiceCompletedAyahs.toList()..sort(),
+      );
+      await prefs.setInt('last_practice_surah_v1', _selectedSurah);
+      await prefs.setInt('last_practice_ayah_v1', _selectedAyah);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'پیش رفت محفوظ نہیں ہو سکی؛ فون کی اسٹوریج چیک کریں۔');
+      }
+    }
+  }
+
+  Future<void> _toggleCurrentAyahCompletion() async {
+    if (_practiceCompletedAyahs.contains(_selectedPracticeKey)) {
+      _practiceCompletedAyahs.remove(_selectedPracticeKey);
+    } else {
+      _practiceCompletedAyahs.add(_selectedPracticeKey);
+    }
+    if (mounted) setState(() {});
+    await _savePracticeProgress();
+  }
   @override
   void initState() {
     super.initState();
     _loadFullQuranText();
+    _loadPracticeProgress();
   }
 
   Future<void> _loadFullQuranText() async {
@@ -606,6 +660,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         _surahs = surahs;
         _quranTextLoading = false;
         _quranTextError = null;
+        _selectedAyah = _selectedAyah.clamp(1, _surahs[_selectedSurah - 1]['ayahCount'] as int);
       });
     } catch (error) {
       if (!mounted) return;
@@ -827,8 +882,8 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   Widget build(BuildContext context) {
     final busy = _loading || _downloading;
     final ayahCount = _selectedSurahAyahCount;
-    final done = _practiceCompletedAyahs.length;
-    final progress = ayahCount == 0 ? 0.0 : _selectedAyah / ayahCount;
+    final done = _currentSurahCompletedCount;
+    final progress = ayahCount == 0 ? 0.0 : done / ayahCount;
     return Scaffold(
       backgroundColor: const Color(0xFF032C2B),
       body: SafeArea(
@@ -1133,7 +1188,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                   const SizedBox(width: 7),
                   Expanded(child: _miniAction('مکمل کریں', Icons.stop_rounded,
                     _listening ? _stopTake : () => setState(() {
-                      _practiceCompletedAyahs.add(_selectedPracticeKey);
+                      _toggleCurrentAyahCompletion();
                     }))),
                 ]),
                 const SizedBox(height: 14),
@@ -1214,16 +1269,10 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                         valueColor: const AlwaysStoppedAnimation<Color>(_teal))),
                     const SizedBox(height: 12),
                     Row(children: [
-                      Expanded(child: Text('مشق مکمل: $done آیات',
+                      Expanded(child: Text('مشق مکمل: $done / $ayahCount آیات  •  ${(progress * 100).round()}٪',
                         style: const TextStyle(color: Colors.white70, fontSize: 12))),
                       TextButton.icon(
-                        onPressed: _listening ? null : () => setState(() {
-                          if (_practiceCompletedAyahs.contains(_selectedPracticeKey)) {
-                            _practiceCompletedAyahs.remove(_selectedPracticeKey);
-                          } else {
-                            _practiceCompletedAyahs.add(_selectedPracticeKey);
-                          }
-                        }),
+                        onPressed: _listening ? null : _toggleCurrentAyahCompletion,
                         icon: Icon(_practiceCompletedAyahs.contains(_selectedPracticeKey)
                           ? Icons.check_circle : Icons.radio_button_unchecked,
                           color: _teal),
