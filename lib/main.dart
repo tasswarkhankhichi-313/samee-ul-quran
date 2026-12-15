@@ -571,7 +571,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         if (surah >= 1 && surah <= 114) {
           _selectedSurah = surah;
           final count = _surahs[surah - 1]['ayahCount'] as int;
-          _selectedAyah = ayah.clamp(1, count);
+          _selectedAyah = ayah.clamp(1, count).toInt();
         }
       });
     } catch (_) {
@@ -657,7 +657,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         _surahs = surahs;
         _quranTextLoading = false;
         _quranTextError = null;
-        _selectedAyah = _selectedAyah.clamp(1, _surahs[_selectedSurah - 1]['ayahCount'] as int);
+        _selectedAyah = _selectedAyah.clamp(1, _surahs[_selectedSurah - 1]['ayahCount'] as int).toInt();
       });
       await _loadPracticeProgress();
     } catch (error) {
@@ -1187,9 +1187,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     _listening ? _stopTake : () => _runTake(useSample: false))),
                   const SizedBox(width: 7),
                   Expanded(child: _miniAction('مکمل کریں', Icons.stop_rounded,
-                    _listening ? _stopTake : () => setState(() {
-                      _toggleCurrentAyahCompletion();
-                    }))),
+                    _listening ? _stopTake : () => _toggleCurrentAyahCompletion())),
                 ]),
                 const SizedBox(height: 14),
                 _ornatePanel(
