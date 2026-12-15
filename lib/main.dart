@@ -53,7 +53,7 @@ class _SplashPageState extends State<SplashPage> {
     Future<void>.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted) return;
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const DashboardPage()),
+        MaterialPageRoute<void>(builder: (_) => const ListeningHomePage()),
       );
     });
   }
