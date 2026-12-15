@@ -87,7 +87,7 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
-  void _comingSoon(BuildContext context, String feature) {
+  void _openFeature(BuildContext context, String feature) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => FeaturePlaceholderPage(feature: feature),
@@ -102,12 +102,13 @@ class DashboardPage extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            final imageHeight = constraints.maxHeight;
+            final artworkWidth = constraints.maxWidth;
+            // Keep the supplied 9:20 artwork at its original proportions.
+            final artworkHeight = artworkWidth * 1600 / 720;
             return SingleChildScrollView(
               child: SizedBox(
-                width: width,
-                height: imageHeight,
+                width: artworkWidth,
+                height: artworkHeight,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -119,32 +120,43 @@ class DashboardPage extends StatelessWidget {
                           style: TextStyle(color: Color(0xFFFFE8A2))),
                       ),
                     ),
-                    // Invisible tap areas preserve the exact supplied artwork
-                    // while keeping the main dashboard actions usable.
-                    _tap(context, width, imageHeight, .025, .310, .465, .100,
+                    // Each transparent hit target is aligned to the visible
+                    // card in the approved dashboard artwork.
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .025, .310, .465, .100, 'حفظ سنائیں',
                       () => _openListening(context)),
-                    _tap(context, width, imageHeight, .510, .310, .465, .100,
-                      () => _comingSoon(context, 'قرآن پڑھیں')),
-                    _tap(context, width, imageHeight, .025, .420, .465, .100,
-                      () => _comingSoon(context, 'سبق دہرائیں')),
-                    _tap(context, width, imageHeight, .510, .420, .465, .100,
-                      () => _comingSoon(context, 'ترجمہ و تفسیر')),
-                    _tap(context, width, imageHeight, .025, .525, .465, .100,
-                      () => _comingSoon(context, 'کارکردگی رپورٹ')),
-                    _tap(context, width, imageHeight, .510, .525, .465, .100,
-                      () => _comingSoon(context, 'استاد کا حصہ')),
-                    _tap(context, width, imageHeight, .025, .635, .950, .075,
-                      () => _comingSoon(context, 'ترتیبات')),
-                    _tap(context, width, imageHeight, .000, .925, .200, .075,
-                      () => _comingSoon(context, 'رپورٹ')),
-                    _tap(context, width, imageHeight, .200, .925, .200, .075,
-                      () => _comingSoon(context, 'استاد')),
-                    _tap(context, width, imageHeight, .400, .925, .200, .075,
-                      () {}),
-                    _tap(context, width, imageHeight, .600, .925, .200, .075,
-                      () => _comingSoon(context, 'قرآن')),
-                    _tap(context, width, imageHeight, .800, .925, .200, .075,
-                      () => _comingSoon(context, 'ترتیبات')),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .510, .310, .465, .100, 'قرآن پڑھیں',
+                      () => _openListening(context)),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .025, .420, .465, .100, 'سبق دہرائیں',
+                      () => _openListening(context)),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .510, .420, .465, .100, 'ترجمہ و تفسیر',
+                      () => _openFeature(context, 'ترجمہ و تفسیر')),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .025, .525, .465, .100, 'کارکردگی رپورٹ',
+                      () => _openFeature(context, 'کارکردگی رپورٹ')),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .510, .525, .465, .100, 'استاد کا حصہ',
+                      () => _openFeature(context, 'استاد کا حصہ')),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .025, .635, .950, .075, 'ترتیبات',
+                      () => _openFeature(context, 'ترتیبات')),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .000, .925, .200, .075, 'رپورٹ',
+                      () => _openFeature(context, 'کارکردگی رپورٹ')),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .200, .925, .200, .075, 'استاد',
+                      () => _openFeature(context, 'استاد کا حصہ')),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .400, .925, .200, .075, 'ہوم', () {}),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .600, .925, .200, .075, 'قرآن',
+                      () => _openListening(context)),
+                    _dashboardAction(context, artworkWidth, artworkHeight,
+                      .800, .925, .200, .075, 'ترتیبات',
+                      () => _openFeature(context, 'ترتیبات')),
                   ],
                 ),
               ),
@@ -155,27 +167,33 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
-  Widget _tap(
+  Widget _dashboardAction(
     BuildContext context,
     double width,
     double height,
     double left,
     double top,
-    double tapWidth,
-    double tapHeight,
+    double actionWidth,
+    double actionHeight,
+    String label,
     VoidCallback onTap,
   ) {
     return Positioned(
       left: width * left,
       top: height * top,
-      width: width * tapWidth,
-      height: height * tapHeight,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          splashColor: const Color(0x33FFE08A),
-          highlightColor: const Color(0x22FFE08A),
+      width: width * actionWidth,
+      height: height * actionHeight,
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(18),
+            splashColor: const Color(0x44FFE08A),
+            highlightColor: const Color(0x22FFE08A),
+          ),
         ),
       ),
     );
