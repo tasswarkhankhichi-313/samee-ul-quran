@@ -352,7 +352,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   List<String> get _selectedAyahWords {
     final text = _selectedAyahText?.trim();
     if (text == null || text.isEmpty) return const <String>[];
-    return text.split(RegExp(r'\\s+'));
+    return text.split(RegExp(r'\s+'));
   }
 
   int get _selectedSurahAyahCount {
