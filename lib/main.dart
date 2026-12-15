@@ -997,6 +997,53 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                           ),
                       ],
                     ),
+                    const SizedBox(height: 12),
+                    if (_selectedAyahWords.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF063B38),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: _teal.withValues(alpha: .65))),
+                        child: Column(children: [
+                          Row(
+                            textDirection: TextDirection.rtl,
+                            children: [
+                              for (var i = 0; i < _selectedAyahWords.length; i++) ...[
+                                InkWell(
+                                  onTap: () => setState(() => _selectedWordIndex = i),
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 180),
+                                    width: 20, height: 20,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: i < _selectedWordIndex
+                                        ? Colors.greenAccent
+                                        : (i == _selectedWordIndex ? _teal : Colors.transparent),
+                                      border: Border.all(
+                                        color: i <= _selectedWordIndex ? _gold : Colors.white54,
+                                        width: 1.2),
+                                      boxShadow: i == _selectedWordIndex
+                                        ? [BoxShadow(color: _teal.withValues(alpha: .65), blurRadius: 10)]
+                                        : const []),
+                                    child: i < _selectedWordIndex
+                                      ? const Icon(Icons.check, size: 13, color: Color(0xFF063B38))
+                                      : null,
+                                  ),
+                                ),
+                                if (i != _selectedAyahWords.length - 1)
+                                  Expanded(child: Container(
+                                    height: 2,
+                                    color: i < _selectedWordIndex ? Colors.greenAccent : Colors.white30)),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text('لفظ کی پیش رفت  •  ${_selectedWordIndex + 1} / ${_selectedAyahWords.length}',
+                            style: const TextStyle(color: Colors.white70, fontSize: 10)),
+                        ]),
+                      ),
                     const SizedBox(height: 10),
                 Row(children: [
                   Expanded(child: OutlinedButton.icon(
