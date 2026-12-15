@@ -78,16 +78,23 @@ class _SplashPageState extends State<SplashPage> {
   }
 }
 
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 
-  void _openListening(BuildContext context) {
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  int _tab = 2;
+
+  void _openListening() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ListeningHomePage()),
     );
   }
 
-  void _openFeature(BuildContext context, String feature) {
+  void _openFeature(String feature) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => FeaturePlaceholderPage(feature: feature),
@@ -95,104 +102,348 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
+  void _selectTab(int index) {
+    setState(() => _tab = index);
+    switch (index) {
+      case 0:
+        _openFeature('کارکردگی رپورٹ');
+        break;
+      case 1:
+        _openFeature('استاد کا حصہ');
+        break;
+      case 2:
+        break;
+      case 3:
+        _openListening();
+        break;
+      case 4:
+        _openFeature('ترتیبات');
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF032C2B),
+      backgroundColor: const Color(0xFF041F20),
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final artworkWidth = constraints.maxWidth;
-            // Keep the supplied 9:20 artwork at its original proportions.
-            final artworkHeight = artworkWidth * 1600 / 720;
-            return SingleChildScrollView(
-              child: SizedBox(
-                width: artworkWidth,
-                height: artworkHeight,
-                child: Stack(
-                  fit: StackFit.expand,
+        child: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  _buildHeader(),
+                  const SizedBox(height: 22),
+                  _buildWelcome(),
+                  const SizedBox(height: 20),
+                  _buildFeatureGrid(),
+                  const SizedBox(height: 18),
+                  _buildSettingsBanner(),
+                  const SizedBox(height: 20),
+                  _buildFooter(),
+                  const SizedBox(height: 14),
+                ]),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _buildBottomNavigation(),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 17, 18, 20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF11695E), Color(0xFF073C3B), Color(0xFF052B2C)],
+        ),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: _gold.withValues(alpha: .8), width: 1.4),
+        boxShadow: [
+          BoxShadow(color: _gold.withValues(alpha: .10), blurRadius: 22, spreadRadius: 1),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _headerIcon(Icons.menu_book_rounded, 'قرآن'),
+              const Icon(Icons.star_rounded, color: _gold, size: 18),
+              const Icon(Icons.nightlight_round, color: _gold, size: 25),
+              const Icon(Icons.auto_awesome, color: Color(0xFFFFE8B0), size: 20),
+              const Icon(Icons.nightlight_round, color: _gold, size: 25),
+              const Icon(Icons.star_rounded, color: _gold, size: 18),
+              _headerIcon(Icons.settings_rounded, 'ترتیبات'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF052F30),
+              border: Border.all(color: _gold, width: 1.7),
+              boxShadow: [BoxShadow(color: _gold.withValues(alpha: .18), blurRadius: 18)],
+            ),
+            child: const Icon(Icons.menu_book_rounded, color: Color(0xFFFFE6A3), size: 43),
+          ),
+          const SizedBox(height: 8),
+          const Text('سَمِیعُ الْقُرْآن', textAlign: TextAlign.center,
+            style: TextStyle(color: Color(0xFFFFE8B0), fontSize: 29,
+              fontWeight: FontWeight.bold, height: 1.5)),
+          const Text('سمیع القرآن', textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white, fontSize: 22,
+              fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          const Text('حفظِ قرآن میں آپ کا معاون',
+            style: TextStyle(color: Color(0xFFC5E5D9), fontSize: 13)),
+        ],
+      ),
+    );
+  }
+
+  Widget _headerIcon(IconData icon, String label) {
+    return Tooltip(
+      message: label,
+      child: Icon(icon, color: const Color(0xFFFFE8B0), size: 22),
+    );
+  }
+
+  Widget _buildWelcome() {
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: const [
+              Text('السلام علیکم ورحمۃ اللہ', textAlign: TextAlign.right,
+                style: TextStyle(color: Color(0xFFFFE6A3), fontSize: 18,
+                  fontWeight: FontWeight.bold)),
+              SizedBox(height: 4),
+              Text('آئیے قرآنِ کریم سے اپنا تعلق مضبوط بنائیں',
+                textAlign: TextAlign.right,
+                style: TextStyle(color: Color(0xFFB7D6CF), fontSize: 12)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: const Color(0xFF104B46),
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: _gold.withValues(alpha: .65)),
+          ),
+          child: const Icon(Icons.wb_twilight_rounded, color: _gold, size: 26),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFeatureGrid() {
+    final features = <_DashboardFeature>[
+      _DashboardFeature('حفظ سنائیں', 'اپنی تلاوت ریکارڈ کریں', Icons.mic_rounded,
+        const Color(0xFF1B7768), _openListening),
+      _DashboardFeature('قرآن پڑھیں', 'قرآنِ کریم کا مطالعہ', Icons.menu_book_rounded,
+        const Color(0xFF8A6A32), () => _openFeature('قرآن پڑھیں')),
+      _DashboardFeature('سبق دہرائیں', 'سبق، سبقی اور منزل', Icons.replay_rounded,
+        const Color(0xFF356D82), () => _openFeature('سبق دہرائیں')),
+      _DashboardFeature('ترجمہ و تفسیر', 'معانی اور تشریح', Icons.auto_stories_rounded,
+        const Color(0xFF76603B), () => _openFeature('ترجمہ و تفسیر')),
+      _DashboardFeature('کارکردگی رپورٹ', 'اپنی پیش رفت دیکھیں', Icons.insights_rounded,
+        const Color(0xFF286B61), () => _openFeature('کارکردگی رپورٹ')),
+      _DashboardFeature('استاد کا حصہ', 'طلبہ کی رہنمائی', Icons.school_rounded,
+        const Color(0xFF62558A), () => _openFeature('استاد کا حصہ')),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = (constraints.maxWidth - 12) / 2;
+        return Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: features.map((feature) => SizedBox(
+            width: width,
+            height: 132,
+            child: _DashboardCard(feature: feature),
+          )).toList(),
+        );
+      },
+    );
+  }
+
+  Widget _buildSettingsBanner() {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _openFeature('ترتیبات'),
+        borderRadius: BorderRadius.circular(20),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF9B783D), Color(0xFF5F4928), Color(0xFF263D35)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _gold, width: 1),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.chevron_left_rounded, color: Colors.white, size: 28),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Image.asset(
-                      'assets/images/dashboard_reference.jpg',
-                      fit: BoxFit.fill,
-                      errorBuilder: (_, error, stack) => const Center(
-                        child: Text('سمیع القرآن',
-                          style: TextStyle(color: Color(0xFFFFE8A2))),
-                      ),
-                    ),
-                    // Each transparent hit target is aligned to the visible
-                    // card in the approved dashboard artwork.
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .025, .310, .465, .100, 'حفظ سنائیں',
-                      () => _openListening(context)),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .510, .310, .465, .100, 'قرآن پڑھیں',
-                      () => _openListening(context)),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .025, .420, .465, .100, 'سبق دہرائیں',
-                      () => _openListening(context)),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .510, .420, .465, .100, 'ترجمہ و تفسیر',
-                      () => _openFeature(context, 'ترجمہ و تفسیر')),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .025, .525, .465, .100, 'کارکردگی رپورٹ',
-                      () => _openFeature(context, 'کارکردگی رپورٹ')),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .510, .525, .465, .100, 'استاد کا حصہ',
-                      () => _openFeature(context, 'استاد کا حصہ')),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .025, .635, .950, .075, 'ترتیبات',
-                      () => _openFeature(context, 'ترتیبات')),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .000, .925, .200, .075, 'رپورٹ',
-                      () => _openFeature(context, 'کارکردگی رپورٹ')),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .200, .925, .200, .075, 'استاد',
-                      () => _openFeature(context, 'استاد کا حصہ')),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .400, .925, .200, .075, 'ہوم', () {}),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .600, .925, .200, .075, 'قرآن',
-                      () => _openListening(context)),
-                    _dashboardAction(context, artworkWidth, artworkHeight,
-                      .800, .925, .200, .075, 'ترتیبات',
-                      () => _openFeature(context, 'ترتیبات')),
+                    Text('ترتیبات اور ذاتی ترجیحات',
+                      style: TextStyle(color: Colors.white, fontSize: 15,
+                        fontWeight: FontWeight.bold)),
+                    SizedBox(height: 3),
+                    Text('رسم الخط، آواز اور ایپ کی ترجیحات',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(color: Color(0xFFFFEBC5), fontSize: 11)),
                   ],
                 ),
               ),
-            );
-          },
+              const SizedBox(width: 12),
+              const Icon(Icons.tune_rounded, color: Color(0xFFFFE6A3), size: 30),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _dashboardAction(
-    BuildContext context,
-    double width,
-    double height,
-    double left,
-    double top,
-    double actionWidth,
-    double actionHeight,
-    String label,
-    VoidCallback onTap,
-  ) {
-    return Positioned(
-      left: width * left,
-      top: height * top,
-      width: width * actionWidth,
-      height: height * actionHeight,
-      child: Semantics(
-        button: true,
-        label: label,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(18),
-            splashColor: const Color(0x44FFE08A),
-            highlightColor: const Color(0x22FFE08A),
+  Widget _buildFooter() {
+    return Column(
+      children: [
+        Container(height: 1, color: _gold.withValues(alpha: .35)),
+        const SizedBox(height: 12),
+        const Text('زَرّار ڈیجیٹل آرٹ', textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0xFFFFE6A3), fontSize: 13,
+            fontWeight: FontWeight.w600)),
+        const SizedBox(height: 3),
+        const Text('صدقۂ جاریہ — بغیر اشتہارات، مکمل مفت',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0xFF9CC8BD), fontSize: 11)),
+      ],
+    );
+  }
+
+  Widget _buildBottomNavigation() {
+    const items = [
+      (Icons.insights_rounded, 'رپورٹ'),
+      (Icons.school_rounded, 'استاد'),
+      (Icons.home_rounded, 'ہوم'),
+      (Icons.menu_book_rounded, 'قرآن'),
+      (Icons.settings_rounded, 'ترتیبات'),
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF062B2B),
+        border: Border(top: BorderSide(color: _gold.withValues(alpha: .55))),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 66,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _selectTab(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(items[i].$1,
+                          color: _tab == i ? _gold : const Color(0xFF9ABDB5),
+                          size: _tab == i ? 25 : 22),
+                        const SizedBox(height: 3),
+                        Text(items[i].$2,
+                          style: TextStyle(
+                            color: _tab == i ? _gold : const Color(0xFF9ABDB5),
+                            fontSize: 10,
+                            fontWeight: _tab == i ? FontWeight.bold : FontWeight.normal)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashboardFeature {
+  const _DashboardFeature(this.title, this.subtitle, this.icon, this.color, this.onTap);
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+}
+
+class _DashboardCard extends StatelessWidget {
+  const _DashboardCard({required this.feature});
+  final _DashboardFeature feature;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: feature.onTap,
+        borderRadius: BorderRadius.circular(21),
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [feature.color, const Color(0xFF073B38)],
+            ),
+            borderRadius: BorderRadius.circular(21),
+            border: Border.all(color: const Color(0xFFD8B76A), width: 1.05),
+            boxShadow: [
+              BoxShadow(color: feature.color.withValues(alpha: .20),
+                blurRadius: 12, offset: const Offset(0, 5)),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 45,
+                  height: 45,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.black.withValues(alpha: .16),
+                    border: Border.all(color: const Color(0xFFFFE7A5).withValues(alpha: .75)),
+                  ),
+                  child: Icon(feature.icon, color: const Color(0xFFFFE7A5), size: 25),
+                ),
+                const SizedBox(height: 8),
+                Text(feature.title, textAlign: TextAlign.center,
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 14,
+                    fontWeight: FontWeight.bold)),
+                const SizedBox(height: 3),
+                Text(feature.subtitle, textAlign: TextAlign.center,
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFFC1DCD4), fontSize: 10)),
+              ],
+            ),
           ),
         ),
       ),
