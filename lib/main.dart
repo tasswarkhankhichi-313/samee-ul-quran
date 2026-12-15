@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:quranlab_tajweedformer/quranlab_tajweedformer.dart';
+import 'services/arabic_word_alignment.dart';
 
 const _background = Color(0xFF071F22);
 const _surface = Color(0xFF10383A);
@@ -546,6 +547,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _quranTextLoading = true;
   String? _quranTextError;
   String _heard = '';
+  List<WordMatch> _wordMatches = const <WordMatch>[];
   String _status = 'پہلی مرتبہ ماڈل ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ درکار ہوگا۔';
   String _downloadProgress = '';
   String? _error;
@@ -769,6 +771,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
       _loading = true;
       _error = null;
       _heard = '';
+      _wordMatches = const <WordMatch>[];
       _status = 'ماڈل تیار کیا جا رہا ہے…';
     });
 
@@ -828,8 +831,15 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
           ? _completedHeads!
           : await session.finish();
       final finalDecoded = takeHeads.decoded();
+      final alignment = _selectedAyahText == null
+          ? const <WordMatch>[]
+          : ArabicWordAlignment.align(
+              referenceAyah: _selectedAyahText!,
+              recognizedArabicText: finalDecoded.text,
+            );
       if (!mounted) return;
       setState(() {
+        _wordMatches = alignment;
         _listening = false;
         _heard = finalDecoded.text;
         _status = _referenceReady
@@ -1241,9 +1251,57 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
                       style: const TextStyle(color: Color(0xFFFFE7A0), fontSize: 19, height: 1.7)),
-                    const Text('لفظ کی ہائی لائٹ فی الحال دستی انتخاب ہے؛ خودکار لفظی مطابقت اور تجوید اسکورنگ شامل ہونے کے بعد ہی درستگی کا نتیجہ دکھایا جائے گا۔',
+                    const Text(
+                      'لفظ کی ہائی لائٹ فی الحال دستی انتخاب ہے۔ ذیل کی مطابقت صرف اسی وقت دکھائی جاتی ہے جب شناختی نظام عربی رسم الخط میں متن دے؛ یہ تجوید یا تلفظ کی تصدیق نہیں۔',
                       textAlign: TextAlign.right,
                       style: TextStyle(color: Colors.white60, fontSize: 10, height: 1.5)),
+                    if (_wordMatches.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'عربی متن کی ابتدائی لفظی مطابقت: ${_wordMatches.where((m) => m.isMatched).length} / ${_wordMatches.length}',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(color: _teal, fontSize: 12,
+                            fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final match in _wordMatches)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: match.isMatched
+                                      ? const Color(0xFF145A49)
+                                      : const Color(0xFF68452F),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: match.isMatched ? _teal : _gold),
+                                ),
+                                child: Text(
+                                  match.referenceWord,
+                                  style: const TextStyle(
+                                    color: Colors.white, fontSize: 16),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      const Text(
+                        'یہ صرف متن کی ترتیب وار مماثلت ہے؛ اسے درست تلاوت یا تجوید کا اسکور نہ سمجھیں۔',
+                        textAlign: TextAlign.right,
+                        style: TextStyle(color: Colors.white60, fontSize: 10),
+                      ),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: 8),
                       Text(_error!, textAlign: TextAlign.right,
