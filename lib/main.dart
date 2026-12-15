@@ -570,9 +570,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
           ..addAll(saved);
         if (surah >= 1 && surah <= 114) {
           _selectedSurah = surah;
-          final count = _surahs.isNotEmpty
-              ? (_surahs[surah - 1]['ayahCount'] as int)
-              : 1;
+          final count = _surahs[surah - 1]['ayahCount'] as int;
           _selectedAyah = ayah.clamp(1, count);
         }
       });
@@ -610,7 +608,6 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   void initState() {
     super.initState();
     _loadFullQuranText();
-    _loadPracticeProgress();
   }
 
   Future<void> _loadFullQuranText() async {
@@ -662,6 +659,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         _quranTextError = null;
         _selectedAyah = _selectedAyah.clamp(1, _surahs[_selectedSurah - 1]['ayahCount'] as int);
       });
+      await _loadPracticeProgress();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -951,6 +949,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       setState(() {
                         _selectedSurah = value; _selectedAyah = 1; _selectedWordIndex = 0;
                         _heard = '';
+                        _savePracticeProgress();
                       });
                     },
                   )),
@@ -962,6 +961,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                     onChanged: _listening || busy ? null : (value) {
                       if (value == null) return;
                       setState(() { _selectedAyah = value; _selectedWordIndex = 0; _heard = ''; });
+                      _savePracticeProgress();
                     },
                   )),
                 ]),
