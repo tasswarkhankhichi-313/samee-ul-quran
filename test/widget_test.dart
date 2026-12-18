@@ -8,8 +8,11 @@ import 'package:samee_ul_quran/main.dart';
 void main() {
   test('Tanzil Juz 1 asset has all 148 ayahs and its original notice', () async {
     final raw = await rootBundle.loadString('assets/quran/juz1_uthmani.txt');
-    final ayahs = raw.split('\n').map((line) => line.trim())
-        .where((line) => line.isNotEmpty && !line.startsWith('#')).toList();
+    final ayahs = raw
+        .split('\\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty && !line.startsWith('#'))
+        .toList();
     expect(ayahs, hasLength(148));
     expect(ayahs.first, 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
     expect(ayahs.last, contains('تِلْكَ أُمَّةٌ قَدْ خَلَتْ'));
@@ -17,7 +20,7 @@ void main() {
     expect(raw, contains('License: Creative Commons Attribution 3.0'));
   });
 
-  test('full Tanzil corpus contains 114 surahs and 6,236 ayahs', () async {
+  test('full Quran corpus contains 114 surahs and 6,236 ayahs', () async {
     final raw = await rootBundle.loadString(
       'assets/quran/quran-uthmani-v1.1.txt',
     );
@@ -28,7 +31,7 @@ void main() {
     final surahs = (metadata['surahs'] as List).cast<Map<String, dynamic>>();
     final counts = <int, int>{};
     final seen = <String>{};
-    for (final line in raw.split('\n')) {
+    for (final line in raw.split('\\n')) {
       if (line.isEmpty || line.startsWith('#')) continue;
       final parts = line.split('|');
       expect(parts.length, greaterThanOrEqualTo(3));
@@ -46,11 +49,10 @@ void main() {
     }
   });
 
-  testWidgets('shows the supplied splash and exact dashboard artwork',
+  testWidgets('shows the supplied splash and approved dashboard controls',
       (tester) async {
     await tester.pumpWidget(const SameeUlQuranApp());
 
-    // The supplied splash is a single full-screen artwork, not separate text.
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -62,20 +64,21 @@ void main() {
       findsOneWidget,
     );
 
-    // Advance through the splash transition to the dashboard.
+    // Advance through the splash transition to the real Flutter dashboard.
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pump();
 
-    // The dashboard is also rendered from the approved reference artwork.
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/images/dashboard_reference.jpg',
-      ),
-      findsOneWidget,
-    );
+    for (final label in [
+      'حفظ سنائیں',
+      'قرآن پڑھیں',
+      'سبق دہرائیں',
+      'ترجمہ و تفسیر',
+      'کارکردگی رپورٹ',
+      'استاد کا حصہ',
+      'ترتیبات اور ذاتی ترجیحات',
+      'زَرّار ڈیجیٹل آرٹ',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: 'Missing dashboard item: $label');
+    }
   });
 }
