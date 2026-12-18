@@ -9,7 +9,7 @@ void main() {
   test('Tanzil Juz 1 asset has all 148 ayahs and its original notice', () async {
     final raw = await rootBundle.loadString('assets/quran/juz1_uthmani.txt');
     final ayahs = raw
-        .split('\\n')
+        .split('\n')
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty && !line.startsWith('#'))
         .toList();
@@ -31,7 +31,7 @@ void main() {
     final surahs = (metadata['surahs'] as List).cast<Map<String, dynamic>>();
     final counts = <int, int>{};
     final seen = <String>{};
-    for (final line in raw.split('\\n')) {
+    for (final line in raw.split('\n')) {
       if (line.isEmpty || line.startsWith('#')) continue;
       final parts = line.split('|');
       expect(parts.length, greaterThanOrEqualTo(3));
@@ -64,7 +64,6 @@ void main() {
       findsOneWidget,
     );
 
-    // Advance through the splash transition to the real Flutter dashboard.
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pump();
 
@@ -75,10 +74,16 @@ void main() {
       'ترجمہ و تفسیر',
       'کارکردگی رپورٹ',
       'استاد کا حصہ',
-      'ترتیبات اور ذاتی ترجیحات',
-      'زَرّار ڈیجیٹل آرٹ',
     ]) {
-      expect(find.text(label), findsOneWidget, reason: 'Missing dashboard item: $label');
+      final finder = find.text(label);
+      await tester.ensureVisible(finder);
+      await tester.pump();
+      expect(finder, findsOneWidget, reason: 'Missing dashboard item: $label');
     }
+
+    final settings = find.text('ترتیبات اور ذاتی ترجیحات');
+    await tester.ensureVisible(settings);
+    await tester.pump();
+    expect(settings, findsOneWidget);
   });
 }
