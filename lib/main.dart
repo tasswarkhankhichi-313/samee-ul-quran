@@ -1186,18 +1186,26 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 ),
                 const SizedBox(height: 12),
                 Row(children: [
-                  Expanded(child: _miniAction('دوبارہ پڑھیں', Icons.replay_rounded,
-                    () => _runTake(useSample: false))),
+                  Expanded(child: _miniAction(
+                    'دوبارہ پڑھیں', Icons.replay_rounded,
+                    () => _runTake(useSample: false),
+                    enabled: !_loading && !_downloading && !_listening)),
                   const SizedBox(width: 7),
-                  Expanded(child: _miniAction('نمونہ سنیں', Icons.play_arrow_rounded,
-                    () => _runTake(useSample: true))),
+                  Expanded(child: _miniAction(
+                    'نمونہ سنیں', Icons.play_arrow_rounded,
+                    () => _runTake(useSample: true),
+                    enabled: !_loading && !_downloading && !_listening)),
                   const SizedBox(width: 7),
-                  Expanded(child: _miniAction(_listening ? 'روکیں' : 'حفظ سنائیں',
-                    _listening ? Icons.pause_circle_filled : Icons.mic_rounded,
-                    _listening ? _stopTake : () => _runTake(useSample: false))),
+                  Expanded(child: _miniAction(
+                    _listening ? 'ریکارڈنگ ختم' : 'حفظ سنائیں',
+                    _listening ? Icons.stop_circle_rounded : Icons.mic_rounded,
+                    _listening ? _stopTake : () => _runTake(useSample: false),
+                    enabled: _listening || (!_loading && !_downloading))),
                   const SizedBox(width: 7),
-                  Expanded(child: _miniAction('مکمل کریں', Icons.stop_rounded,
-                    _listening ? _stopTake : () => _toggleCurrentAyahCompletion())),
+                  Expanded(child: _miniAction(
+                    'مشق مکمل', Icons.check_circle_outline_rounded,
+                    () => _toggleCurrentAyahCompletion(),
+                    enabled: !_loading && !_downloading && !_listening)),
                 ]),
                 const SizedBox(height: 14),
                 _ornatePanel(
@@ -1436,16 +1444,23 @@ Widget _selectorDropdown<T>({
   ),
 );
 
-Widget _miniAction(String label, IconData icon, VoidCallback onTap) =>
+Widget _miniAction(
+  String label,
+  IconData icon,
+  VoidCallback onTap, {
+  bool enabled = true,
+}) =>
   FilledButton.tonal(
     style: FilledButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 10),
       backgroundColor: const Color(0xFF0B3435),
       foregroundColor: _teal,
-      side: BorderSide(color: _gold.withValues(alpha: .6)),
+      disabledForegroundColor: Colors.white30,
+      disabledBackgroundColor: const Color(0xFF082829),
+      side: BorderSide(color: _gold.withValues(alpha: enabled ? .6 : .22)),
       textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
     ),
-    onPressed: onTap,
+    onPressed: enabled ? onTap : null,
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 19), const SizedBox(height: 3), Text(label),
     ]),
