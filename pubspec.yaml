@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   quranlab_tajweedformer: ^4.2.0
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
@@ -22,6 +23,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/quran/juz1_uthmani.txt
+    - assets/quran/quran-uthmani-v1.1.txt
+    - assets/quran/surah_metadata.json
     - assets/images/samee_ul_quran_icon.png
     - assets/images/dashboard_reference.jpg
     - assets/images/hifz_listening_screen.png

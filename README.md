@@ -1,6 +1,6 @@
 # سمیع القرآن | SAMEE-UL-QURAN
 
-A free charitable Quran memorisation listening assistant. The first pilot is planned for supervised Juz 1 practice in a madrasa.
+A free charitable Quran memorisation listening assistant targeting the complete Quran: all 114 surahs and 30 juz. Supervised madrasa testing may begin with a limited pilot, but that does not limit the product's final Quran coverage.
 
 ## Current status
 
@@ -52,3 +52,5 @@ Automatic recognition and any future feedback can be wrong. It does not replace 
 - [ASR model evaluation](docs/ASR_MODEL_EVALUATION.md)
 - [Implementation status and remaining release checklist](docs/IMPLEMENTATION_STATUS.md)
 - [Project and Quran Lab development rules](AGENTS.md)
+- [Full Quran data architecture](docs/FULL_QURAN_DATA_ARCHITECTURE.md)
+- [Full Quran source audit (13 December 2026)](docs/SOURCE_AUDIT_2026-12-13.md)
