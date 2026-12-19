@@ -1094,22 +1094,35 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
                                   decoration: BoxDecoration(
                                     color: _selectedWordIndex == entry.key
-                                      ? const Color(0xFF087D69).withValues(alpha: .34)
+                                      ? const Color(0xFF087D69).withValues(alpha: .48)
                                       : Colors.transparent,
                                     borderRadius: BorderRadius.circular(13),
                                     border: _selectedWordIndex == entry.key
-                                      ? Border.all(color: _teal, width: 1.5)
+                                      ? Border.all(color: const Color(0xFF65FFD0), width: 2)
                                       : Border.all(color: Colors.transparent),
                                     boxShadow: _selectedWordIndex == entry.key
-                                      ? [BoxShadow(color: _teal.withValues(alpha: .35), blurRadius: 13)]
+                                      ? [
+                                          BoxShadow(color: const Color(0xFF00F5B8).withValues(alpha: .72), blurRadius: 19, spreadRadius: 2),
+                                          BoxShadow(color: _teal.withValues(alpha: .42), blurRadius: 30),
+                                        ]
                                       : const [],
                                   ),
                                   child: Text(entry.value,
+                                    textDirection: TextDirection.rtl,
                                     style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 29,
+                                      color: _selectedWordIndex == entry.key
+                                        ? const Color(0xFFEFFFF8)
+                                        : Colors.white,
+                                      fontSize: 30,
                                       height: 1.7,
-                                      fontWeight: FontWeight.w600)),
+                                      fontWeight: FontWeight.w700,
+                                      shadows: _selectedWordIndex == entry.key
+                                        ? const [
+                                            Shadow(color: Color(0xFF00F5B8), blurRadius: 16),
+                                            Shadow(color: Color(0xFF00F5B8), blurRadius: 28),
+                                          ]
+                                        : const [],
+                                    )),
                                 ),
                               ),
                           ],
