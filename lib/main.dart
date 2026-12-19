@@ -1509,15 +1509,78 @@ Widget _feedbackLine(String title, String detail, bool ok, {bool warning = false
 );
 
 Widget _ornatePanel({required Widget child}) => Container(
-  padding: const EdgeInsets.all(13),
   decoration: BoxDecoration(
-    color: const Color(0xFF052F30),
-    borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: _gold.withValues(alpha: .9), width: 1.2),
-    boxShadow: [BoxShadow(color: _teal.withValues(alpha: .10), blurRadius: 12)],
+    gradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF063D39), Color(0xFF032B2C), Color(0xFF06413A)],
+    ),
+    borderRadius: BorderRadius.circular(22),
+    boxShadow: [
+      BoxShadow(color: const Color(0xFF00E6B1).withValues(alpha: .12), blurRadius: 16),
+      BoxShadow(color: _gold.withValues(alpha: .12), blurRadius: 8),
+    ],
   ),
-  child: child,
+  child: CustomPaint(
+    foregroundPainter: const _IslamicGoldFramePainter(),
+    child: Padding(
+      padding: const EdgeInsets.all(15),
+      child: child,
+    ),
+  ),
 );
+
+class _IslamicGoldFramePainter extends CustomPainter {
+  const _IslamicGoldFramePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gold = Paint()
+      ..color = _gold
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.35;
+    final glow = Paint()
+      ..color = const Color(0xFF00DFA9).withValues(alpha: .24)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(1.5, 1.5, size.width - 3, size.height - 3),
+      const Radius.circular(21),
+    );
+    canvas.drawRRect(rect, glow);
+    canvas.drawRRect(rect, gold);
+
+    // Mirrored ornamental corner tracery inspired by the approved reference.
+    for (final sx in <double>[1, -1]) {
+      for (final sy in <double>[1, -1]) {
+        canvas.save();
+        canvas.translate(sx < 0 ? size.width : 0, sy < 0 ? size.height : 0);
+        canvas.scale(sx, sy);
+        final ornament = Path()
+          ..moveTo(13, 54)
+          ..cubicTo(18, 34, 31, 18, 54, 13)
+          ..cubicTo(43, 27, 37, 38, 13, 54)
+          ..moveTo(17, 43)
+          ..cubicTo(30, 42, 40, 32, 43, 17)
+          ..moveTo(25, 52)
+          ..cubicTo(34, 47, 47, 34, 52, 25)
+          ..moveTo(12, 30)
+          ..cubicTo(20, 30, 27, 24, 30, 12)
+          ..moveTo(34, 12)
+          ..cubicTo(35, 22, 43, 29, 54, 30);
+        canvas.drawPath(ornament, gold..strokeWidth = 1.05);
+        final dot = Paint()..color = _gold;
+        canvas.drawCircle(const Offset(18, 18), 2, dot);
+        canvas.drawCircle(const Offset(30, 30), 1.6, dot);
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _IslamicGoldFramePainter oldDelegate) => false;
+}
 
 Widget _selectorDropdown<T>({
   required T value,
