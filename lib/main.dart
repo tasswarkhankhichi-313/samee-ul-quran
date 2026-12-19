@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -540,6 +541,9 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
   bool _downloading = false;
   bool _listening = false;
   bool _finishRequested = false;
+  final Stopwatch _takeStopwatch = Stopwatch();
+  Timer? _takeClock;
+  Duration _takeElapsed = Duration.zero;
   TajweedHeads? _completedHeads;
   bool _referenceReady = false;
   final Map<int, Map<int, String>> _quranAyahs = <int, Map<int, String>>{};
@@ -669,6 +673,31 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         _quranTextError = error.toString();
       });
     }
+  }
+
+  String _formatTakeTime(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  void _startTakeClock() {
+    _takeClock?.cancel();
+    _takeStopwatch
+      ..reset()
+      ..start();
+    setState(() => _takeElapsed = Duration.zero);
+    _takeClock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_listening) return;
+      setState(() => _takeElapsed = _takeStopwatch.elapsed);
+    });
+  }
+
+  void _stopTakeClock() {
+    _takeStopwatch.stop();
+    _takeClock?.cancel();
+    _takeClock = null;
+    _takeElapsed = _takeStopwatch.elapsed;
   }
 
   String? get _selectedAyahText => _quranAyahs[_selectedSurah]?[_selectedAyah];
@@ -818,6 +847,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
             : 'اب قرآن پاک کی تلاوت شروع کریں۔';
       });
 
+      _startTakeClock();
       await for (final chunk in session.chunks) {
         if (!mounted) return;
         setState(() {
@@ -838,6 +868,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
               recognizedArabicText: finalDecoded.text,
             );
       if (!mounted) return;
+      _stopTakeClock();
       setState(() {
         _wordMatches = alignment;
         _listening = false;
@@ -855,6 +886,7 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
         _status = 'سیٹ اَپ یا مائیکروفون میں مسئلہ پیش آیا۔';
       });
     } finally {
+      _stopTakeClock();
       _activeSession = null;
       if (mounted) {
         setState(() {
@@ -880,6 +912,8 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
 
   @override
   void dispose() {
+    _takeClock?.cancel();
+    _takeStopwatch.stop();
     _activeSession?.cancel();
     _model = null;
     _client = null;
@@ -1178,8 +1212,11 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                         color: const Color(0xFF032C2B),
                         borderRadius: BorderRadius.circular(22),
                         border: Border.all(color: _teal, width: 1.3)),
-                      child: Text(_listening ? '● تلاوت جاری ہے' :
-                        (_heard.isNotEmpty ? 'تلاوت موصول ہو گئی' : 'مائیکروفون سے تلاوت شروع کریں'),
+                      child: Text(_listening
+                        ? '● ریکارڈنگ جاری ہے  ${_formatTakeTime(_takeElapsed)}'
+                        : (_heard.isNotEmpty
+                          ? 'ریکارڈنگ مکمل  ${_formatTakeTime(_takeElapsed)}'
+                          : 'مائیکروفون سے تلاوت شروع کریں'),
                         style: const TextStyle(color: Colors.white, fontSize: 13)),
                     ),
                   ]),
