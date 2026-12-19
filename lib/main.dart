@@ -708,6 +708,41 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
     return text.split(RegExp(r'\s+'));
   }
 
+  static const List<(int, int)> _juzStarts = [
+    (1, 1), (2, 142), (2, 253), (3, 93), (4, 24),
+    (4, 148), (5, 82), (6, 111), (7, 88), (8, 41),
+    (9, 93), (11, 6), (12, 53), (15, 1), (17, 1),
+    (18, 75), (21, 1), (23, 1), (25, 21), (27, 56),
+    (29, 46), (33, 31), (36, 28), (39, 32), (41, 47),
+    (46, 1), (51, 31), (58, 1), (67, 1), (78, 1),
+  ];
+
+  int get _selectedJuz {
+    var juz = 1;
+    for (var i = 0; i < _juzStarts.length; i++) {
+      final start = _juzStarts[i];
+      if (_selectedSurah > start.$1 ||
+          (_selectedSurah == start.$1 && _selectedAyah >= start.$2)) {
+        juz = i + 1;
+      } else {
+        break;
+      }
+    }
+    return juz;
+  }
+
+  void _selectJuz(int juz) {
+    final start = _juzStarts[juz - 1];
+    setState(() {
+      _selectedSurah = start.$1;
+      _selectedAyah = start.$2;
+      _selectedWordIndex = 0;
+      _heard = '';
+      _wordMatches = const <WordMatch>[];
+    });
+    _savePracticeProgress();
+  }
+
   int get _selectedSurahAyahCount {
     if (_selectedSurah < 1 || _selectedSurah > _surahs.length) return 0;
     return _surahs[_selectedSurah - 1]['ayahCount'] as int;
@@ -981,6 +1016,15 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                 const SizedBox(height: 14),
                 Row(children: [
                   Expanded(child: _selectorDropdown<int>(
+                    value: _selectedJuz,
+                    items: List.generate(30, (i) => DropdownMenuItem(
+                      value: i + 1, child: Text('پارہ ${i + 1}'))),
+                    onChanged: _listening || busy ? null : (value) {
+                      if (value != null) _selectJuz(value);
+                    },
+                  )),
+                  const SizedBox(width: 6),
+                  Expanded(flex: 2, child: _selectorDropdown<int>(
                     value: _selectedSurah,
                     items: _surahs.map((surah) {
                       final number = surah['number'] as int;
@@ -993,18 +1037,22 @@ class _ListeningHomePageState extends State<ListeningHomePage> {
                       setState(() {
                         _selectedSurah = value; _selectedAyah = 1; _selectedWordIndex = 0;
                         _heard = '';
-                        _savePracticeProgress();
+                        _wordMatches = const <WordMatch>[];
                       });
+                      _savePracticeProgress();
                     },
                   )),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Expanded(child: _selectorDropdown<int>(
                     value: _selectedAyah,
                     items: List.generate(ayahCount, (i) =>
                       DropdownMenuItem(value: i + 1, child: Text('آیت ${i + 1}'))),
                     onChanged: _listening || busy ? null : (value) {
                       if (value == null) return;
-                      setState(() { _selectedAyah = value; _selectedWordIndex = 0; _heard = ''; });
+                      setState(() {
+                        _selectedAyah = value; _selectedWordIndex = 0; _heard = '';
+                        _wordMatches = const <WordMatch>[];
+                      });
                       _savePracticeProgress();
                     },
                   )),
